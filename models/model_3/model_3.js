@@ -353,22 +353,9 @@ class Model_3{
 		    pop();
 
 		    push();
-			fill("#D3DAD9");
-			let info = "Trained using JAX (Python)\n" +
-			             "Parameters: 16,595\n" +
-			             "Test Accuracy: 96%\n" +
-			             "Epochs: 2,000\n" +
-			             "Loss Function: Cross-Entropy\n" +
-			             "Optimizer: Vanilla Gradient Descent (BGD)";
-
-			textSize(15); textAlign(CENTER, CENTER); fill(255); textLeading(25);
-			text(info, 260, 690);
-			pop();
-
-			push();
-			fill("#D3DAD9");
-			textSize(20); textAlign(CENTER, CENTER); fill(255); textLeading(25);
-			text("Arabic Digits", 270, 180);
+			textSize(18); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(30);
+			text("Basic ANN on Arabic Digits", 270, 180);
+			textLeading(30);
 			pop();
 	    }
 
