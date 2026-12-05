@@ -282,16 +282,9 @@ class Model_1{
 		    pop();
 
 		    push();
-			fill("#D3DAD9");
-			let info = "Trained using NumPy (Python)\n" +
-			             "Parameters: 16,330\n" +
-			             "Test Accuracy: 92%\n" +
-			             "Epochs: 2,000\n" +
-			             "Loss Function: MSE\n" +
-			             "Optimizer: Vanilla Gradient Descent (BGD)";
-
-			textSize(15); textAlign(CENTER, CENTER); fill(255); textLeading(25);
-			text(info, 260, 690);
+			textSize(18); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(30);
+			text("Basic ANN on MNIST", 270, 180);
+			textLeading(30);
 			pop();
 	    }
 
