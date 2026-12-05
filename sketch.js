@@ -6,9 +6,9 @@ let img_1, img_2, img_3, img_4, img_5;
 let examples=[];
 let default_font, arabic_font, farsi_font;
 
-// let github_logo;
-// let star_logo;
-// let repo_stars;
+let github_logo;
+let star_logo;
+let repo_stars;
 
 let board1, board2, board3;
 
@@ -91,6 +91,14 @@ function preload() {
   img_3 = loadImage('assets/img_3.jpg');
   img_4 = loadImage('assets/img_4.jpg');
   img_5 = loadImage('assets/img_5.jpg');
+
+  for(let i=0;i<7;i++){
+    let exp_img = loadImage(`/assets/examples/example_${i+1}.png`);
+    examples.push(exp_img);
+  }
+
+  github_logo = loadImage("/assets/icons/brand-github.png");
+  star_logo = loadImage("/assets/icons/star.png");
 }
 
 function computeScale() {
@@ -124,14 +132,7 @@ async function setup() {
   bg_img = [img_4, img_5, img_1, img_2, img_3, "#222222", 0];
   mods = [new Model_1(model1), new Model_2(model2), new Model_3(model3), new Model_4(model4), new Model_5(model5),new Model_6(model6),new Model_7(model7)];
 
-  for(let i=0;i<mods.length;i++){
-    let exp_img = await loadImage(`/assets/examples/example_${i+1}.png`);
-    examples.push(exp_img);
-  }
-
-  // github_logo = await loadImage("/assets/icons/brand-github.png");
-  // star_logo = await loadImage("/assets/icons/star.png");
-  // repo_stars = await getStars();
+  repo_stars = await getStars();
 
   // defined in your index.html; guarded so a missing function doesn't crash setup()
   if (typeof hideLoadingScreen === "function") hideLoadingScreen();
@@ -217,14 +218,14 @@ function draw() {
   ang += 2;
   pop();
 
-  // push();
-  // image(github_logo,1280+5*cos(ang),115+5*sin(ang+65),30,30);
-  // fill("#D3DAD9");
-  // textSize(20);
-  // text("Star",1320+5*cos(ang),137+5*sin(ang+65))
-  // image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
-  // text(repo_stars,1420+5*cos(ang),137+5*sin(ang+65))
-  // pop();
+  push();
+  image(github_logo,1280+5*cos(ang),115+5*sin(ang+65),30,30);
+  fill("#D3DAD9");
+  textSize(20);
+  text("Star",1320+5*cos(ang),137+5*sin(ang+65))
+  image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
+  text(repo_stars,1420+5*cos(ang),137+5*sin(ang+65))
+  pop();
 
   if (active === 4) {
     if(model4deactivted){
@@ -409,7 +410,6 @@ function loadButtonFont() {
 }
 
 function showInfoWindo() {
-  getStars();
   infoWindow = !infoWindow;
 
   if(infoWindow){
@@ -502,12 +502,12 @@ function detectDevice() {
 }
 
 
-// async function getStars() {
-//     const response = await fetch(
-//         "https://api.github.com/repos/MuhammadEssa2002/neural_canvas"
-//     );
+async function getStars() {
+    const response = await fetch(
+        "https://api.github.com/repos/MuhammadEssa2002/neural_canvas"
+    );
 
-//     const data = await response.json();
+    const data = await response.json();
 
-//     return data.stargazers_count;
-// }
+    return data.stargazers_count;
+}
