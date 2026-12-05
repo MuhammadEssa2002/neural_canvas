@@ -352,10 +352,23 @@ class Model_4{
 		    pop();
 
 		    push();
-			textSize(18); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(30);
-			text("Basic ANN on Persian (Farsi) Digits", 270, 180);
-			textLeading(30);
+			fill("#D3DAD9");
+			let info = "Trained using JAX (Python)\n" +
+			             "Parameters: 16,595\n" +
+			             "Test Accuracy: 96%\n" +
+			             "Epochs: 200\n" +
+			             "Loss Function: Cross-Entropy\n" +
+			             "Optimizer: Mini-batch Gradient Descent with Momentum";
+
+			textSize(15); textAlign(CENTER, CENTER); fill(255); textLeading(25);
+			text(info, 260, 690);
 			pop();
+
+			push();
+			fill("#D3DAD9");
+			textSize(20); textAlign(CENTER, CENTER); fill(255); textLeading(25);
+			text("Persian (Farsi) Digits", 270, 180);
+			pop();	
 	    }
 	}
 
