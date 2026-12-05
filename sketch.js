@@ -93,12 +93,12 @@ function preload() {
   img_5 = loadImage('assets/img_5.jpg');
 
   for(let i=0;i<7;i++){
-    let exp_img = loadImage(`/assets/examples/example_${i+1}.png`);
+    let exp_img = loadImage(`assets/examples/example_${i+1}.png`);
     examples.push(exp_img);
   }
 
-  github_logo = loadImage("/assets/icons/brand-github.png");
-  star_logo = loadImage("/assets/icons/star.png");
+  github_logo = loadImage("assets/icons/brand-github.png");
+  star_logo = loadImage("assets/icons/star.png");
 }
 
 function computeScale() {
@@ -410,6 +410,7 @@ function loadButtonFont() {
 }
 
 function showInfoWindo() {
+  getStars();
   infoWindow = !infoWindow;
 
   if(infoWindow){
@@ -503,11 +504,12 @@ function detectDevice() {
 
 
 async function getStars() {
-    const response = await fetch(
-        "https://api.github.com/repos/MuhammadEssa2002/neural_canvas"
-    );
-
-    const data = await response.json();
-
-    return data.stargazers_count;
+  try {
+    const r = await fetch("https://api.github.com/repos/MuhammadEssa2002/neural_canvas");
+    if (!r.ok) return "-";
+    const data = await r.json();
+    return data.stargazers_count ?? "-";
+  } catch (e) {
+    return "-";
+  }
 }
