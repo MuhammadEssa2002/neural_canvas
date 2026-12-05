@@ -410,7 +410,6 @@ function loadButtonFont() {
 }
 
 function showInfoWindo() {
-  getStars();
   infoWindow = !infoWindow;
 
   if(infoWindow){
