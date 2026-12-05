@@ -16,7 +16,7 @@
   <a href="https://muhammadessa2002.github.io/neural_canvas/">
     <img src="assets/no_bg_logo.png" alt="Logo" width="550" height="300">
   </a>
-  <h3 align="center">Neural Canvas: MNIST Neural Network Visualizer</h3>
+  <h3 align="center">Neural Canvas: Neural Network Visualizer</h3>
 
   <p align="center">
     An interactive, browser-based visualization of neural networks recognizing handwritten digits and simple sketches.
@@ -63,6 +63,7 @@
         <li><a href="#model-weight-format">Model Weight Format</a></li>
       </ul>
     </li>
+    <li><a href="#changelog">Changelog</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
@@ -97,10 +98,12 @@ Everything runs client-side using [p5.js](https://p5js.org/) for rendering and [
 * Siamese mode with two drawing boards: both inputs pass through the same shared weights, and the Euclidean distance between their 32-dimensional embeddings is shown live
 * CNN mode: see the output of all eight 3×3 convolution filters for the digit you draw, before ReLU, after ReLU and after 2×2 max pooling, followed by the dense layers and the prediction
 * Sketch mode: a two-layer CNN trained on 20 Quick, Draw! categories (apple, car, moon, tree and more) shows the feature maps of all 16 first-layer filters and all 32 second-layer filters, then predicts the name of what you drew
-* Toggleable neuron shadows and network connection lines
+* On-screen buttons and a model dropdown for every action, so the app is fully usable without a keyboard (keyboard shortcuts still work on desktop)
+* Toggleable neuron shadows, network connection lines and labels
 * Multiple selectable backgrounds
 * Responsive canvas that scales to the window while preserving the layout
-* Mouse and touch support
+* Mouse and touch support, including phones and tablets (shadows and connection lines start switched off on touch devices to keep drawing smooth)
+* A "Model Information" window showing each model's framework, type, optimizer, loss function, parameters, epochs and accuracy
 * Animated loading screen while the models, fonts and images are being loaded
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -123,6 +126,8 @@ Models 1 to 5 are fully connected networks using ReLU activations in the hidden 
 | Epochs | 2,000 | 2,000 | 2,000 | 200 | 80 | 30 | 30 |
 | Test accuracy | 92% | 96% | 96% | 96% | 95% | 98% | 91% |
 | Training | NumPy (Python) | NumPy (Python) | JAX (Python) | JAX (Python) | JAX (Python) | JAX (Python) | JAX (Python) |
+
+Model 2 was retrained after a bug was reported in [issue #2](https://github.com/MuhammadEssa2002/neural_canvas/issues/2). The previous weights reached only about 79% test accuracy, and the retrained model now reaches 96%. Its parameter count and training details in the table above reflect the retrained model.
 
 For Models 1 to 4, the predicted digit is the output neuron with the highest value. In the visualization, Model 2 draws its hidden layers as two columns of neurons to represent the wider layers, and Model 3 shows the additional third hidden layer and renders its prediction in Eastern Arabic-Indic script using the Noto Naskh Arabic font. Model 4 uses the same layer layout as Model 3 but renders its prediction in Persian (Farsi) script using the Parastoo font, which matters because the Persian glyphs for 4, 5 and 6 differ from the Arabic-Indic ones.
 
@@ -212,34 +217,41 @@ p5.js and Math.js are loaded from the jsDelivr CDN, so an internet connection is
 <!-- USAGE EXAMPLES -->
 ## Usage
 
-Draw by clicking and dragging inside the board on the left. The network on the right updates live as you draw. In Model 5 (press `5`), two boards appear, one above the other. Draw a digit on each and watch the distance between their embeddings update. In Model 6 (press `6`), the feature maps of all eight convolution filters update as you draw. In Model 7 (press `7`), the feature maps of 16 first-layer and 32 second-layer filters update as you draw, and the network names the sketch it thinks you drew.
-
-_Try the [live demo](https://muhammadessa2002.github.io/neural_canvas/) to see it in action._
+Draw by clicking and dragging (or touching and dragging) inside the board on the left. The network on the right updates live as you draw. Use the **Model** dropdown under the board to switch models, or press the matching number key on a keyboard. In Model 5, two boards appear, one above the other. Draw a digit on each and watch the distance between their embeddings update. In Model 6, the feature maps of all eight convolution filters update as you draw. In Model 7, the feature maps of 16 first-layer and 32 second-layer filters update as you draw, and the network names the sketch it thinks you drew.
 
 ### Controls
 
-| Key | Action |
-|-----|--------|
-| `c` | Clear the board (or both boards in Model 5) |
-| `1` | Switch to Model 1 |
-| `2` | Switch to Model 2 |
-| `3` | Switch to Model 3 |
-| `4` | Switch to Model 4 |
-| `5` | Switch to Model 5 (Siamese network, two boards) |
-| `6` | Switch to Model 6 (CNN with feature maps) |
-| `7` | Switch to Model 7 (two-layer CNN, Quick, Draw! sketch classifier) |
-| `f` | Cycle through backgrounds |
-| `s` | Turn neuron shadows on / off |
-| `l` | Turn network connection lines on / off |
-| `n` | Turn labels on / off |
-| `r` | Open the GitHub repository in a new tab |
+Every action is available as an on-screen button or dropdown, so the app works on touch screens and phones as well as on desktop. Keyboard shortcuts are an optional extra for desktop users.
+
+| Button | Shortcut | Action |
+|--------|----------|--------|
+| Clear Board | `c` | Clear the board (or both boards in Model 5) |
+| Model dropdown | `1` to `7` | Switch between Models 1 to 7 (see below) |
+| Model Information | `i` | Open or close the model information window (the Close button also closes it) |
+| Change Background | `f` | Cycle through backgrounds |
+| Hide / Show Shadows | `s` | Turn neuron shadows on / off |
+| Hide / Show Network Connections | `l` | Turn network connection lines on / off |
+| Hide / Show Labels | `n` | Turn labels on / off |
+| GitHub Repo | | Open the GitHub repository in a new tab |
+
+Models available in the dropdown and on keys `1` to `7`:
+
+| Key | Model |
+|-----|-------|
+| `1` | Model 1 |
+| `2` | Model 2 |
+| `3` | Model 3 (Eastern Arabic-Indic digits) |
+| `4` | Model 4 (Persian digits) |
+| `5` | Model 5 (Siamese network, two boards) |
+| `6` | Model 6 (CNN with feature maps) |
+| `7` | Model 7 (two-layer CNN, Quick, Draw! sketch classifier) |
 
 ### Project Structure
 
 ```
 .
 ├── index.html                  # Page setup, loading screen and script loading
-├── sketch.js                   # p5.js sketch: drawing boards, input handling, scaling, controls
+├── sketch.js                   # p5.js sketch: drawing boards, buttons, mouse and touch input, scaling, shortcuts
 ├── models/
 │   ├── model_1/
 │   │   ├── model_1.js          # Model 1 (MSE) forward pass and visualization
@@ -322,50 +334,29 @@ Model 7 has two convolution kernels, and its dense layers are numbered `L3` to `
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
+## Changelog
 
-<!-- ROADMAP -->
-## Roadmap
-
-- [ ] Show the top-3 predictions with confidence bars
-- [x] Add a convolutional model for comparison
-- [x] Add a deeper CNN that classifies Quick, Draw! sketches
-- [ ] Center and normalize drawn digits the way MNIST preprocessing does, to improve accuracy on off-center input
-
-See the [open issues](https://github.com/MuhammadEssa2002/neural_canvas/issues) for a full list of proposed features (and known issues).
+* **Buttons and touch support.** All actions that were previously keyboard-only (clear, switch model, backgrounds, shadows, connection lines, labels, model information) now have on-screen buttons and a model dropdown. The app now works on touch screens and phones, with touch drawing that no longer scrolls or zooms the page. Keyboard shortcuts still work.
+* **Model 2 retrained.** Fixed the bug reported in [issue #2](https://github.com/MuhammadEssa2002/neural_canvas/issues/2). Model 2's test accuracy went from about 79% to 96%, and its parameter details were updated accordingly.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
 
-<!-- CONTRIBUTING -->
-## Contributing
+<!-- ROADMAP -->
+## Roadmap
 
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+- [x] On-screen buttons and touch / phone support
+- [x] Retrain Model 2 and fix [issue #2](https://github.com/MuhammadEssa2002/neural_canvas/issues/2)
+- [ ] Optimize the code. It is not yet well optimized, and performance can be improved
+- [ ] Refactor for readability, with cleaner structure, clearer naming and less duplicated code
 
-If you want to train a model on your own data, such as MNIST digits again with a different architecture, or digits and alphabets from your own language or script, and see it animated in the same way, you can add it to this project:
+See the [open issues](https://github.com/MuhammadEssa2002/neural_canvas/issues) for proposed features and known problems.
 
-1. Train your model on 28×28 grayscale inputs and export the weights and biases to a JSON file in the format described in [Model Weight Format](#model-weight-format). To keep the project consistent, please follow these rules:
-   - Train using only NumPy, JAX or MATLAB.
-   - Use no more than 4 hidden layers, counting convolutional layers.
-   - Use no more than 60 neurons in each dense hidden layer.
-   - Implement the forward pass with plain matrix multiplication (`Z = W·A + b`), the same way the existing models do in Math.js (convolution layers are written as plain loops, as in `model_6.js` and `model_7.js`).
-2. Fork the repository and add your JSON file (for example `mnist_model_8.json`) to a new `models/model_8/` folder.
-3. Create a new `model_8.js` in the same folder by copying the closest existing model file (`model_1.js` to `model_7.js`; use `model_5.js` as the starting point for a two-input comparison model, `model_6.js` for a single-layer convolutional one and `model_7.js` for a two-layer convolutional one) and adjusting the layer sizes, neuron positions, labels and info text to match your network. If your output labels are not digits, map the predicted index to your own characters, as `model_3.js` does with `toArabicDigit` and `model_4.js` does with `toFarsiDigit`. Include any font your script needs in the `fonts/` folder.
-4. Register the model in `index.html` (script tag), and in `sketch.js` (load the JSON in `preload()`, add a new instance to the `mods` array in `setup()`, make sure `draw()` calls it with the right inputs, and extend the key check in `keyPressed()` so its number key sets `active` to the new model).
-5. Update the [Models](#models) table in this README with your model's architecture, parameter count, loss function, optimizer and test accuracy.
-6. Open a pull request with a short description of the dataset and how you trained the model.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-Please keep the JavaScript integration consistent with the existing models so the visualization stays easy to maintain. Bug reports and improvement ideas are also welcome as issues.
 
-If you have a general suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement". Don't forget to give the project a star! Thanks again!
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### Top contributors:
+## Top contributors:
 
 <a href="https://github.com/MuhammadEssa2002/neural_canvas/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=MuhammadEssa2002/neural_canvas" alt="contrib.rocks image" />
@@ -426,9 +417,9 @@ Project Link: [https://github.com/MuhammadEssa2002/neural_canvas](https://github
 [issues-url]: https://github.com/MuhammadEssa2002/neural_canvas/issues
 [license-shield]: https://img.shields.io/github/license/MuhammadEssa2002/neural_canvas.svg?style=for-the-badge
 [license-url]: https://github.com/MuhammadEssa2002/neural_canvas/blob/main/LICENSE
-[product-screenshot-1]: assets/Screenshot_1.png
-[product-screenshot-2]: assets/Screenshot_2.png
-[product-screenshot-3]: assets/Screenshot_3.png
+[product-screenshot-1]: assets/examples/example_6.png
+[product-screenshot-2]: assets/examples/example_5.png
+[product-screenshot-3]: assets/examples/example_7.png
 [p5.js]: https://img.shields.io/badge/p5.js-ED225D?style=for-the-badge&logo=p5dotjs&logoColor=white
 [p5-url]: https://p5js.org/
 [Math.js]: https://img.shields.io/badge/Math.js-1F2937?style=for-the-badge

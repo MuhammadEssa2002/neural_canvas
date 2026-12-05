@@ -369,21 +369,9 @@ class Model_7 {
 			text("Prediction",(2*1370)/2,500);
 		    pop();
 
-		    push();
-			let info = "Trained using JAX (Python)\n" +
-			             "Parameters: 56,120\n" +
-			             "Test Accuracy: 91%\n" +
-			             "Epochs: 30\n" +
-			             "Loss Function: Cross-Entropy\n" +
-			             "Optimizer: Mini-Batch Adam.";
-
-			textSize(15); textAlign(CENTER, CENTER); fill(255); textLeading(25);
-			text(info, 260, 690);
-			pop();
-
 			push();
-			textSize(20); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(18);
-			text("Quick Draw!\n20 classes classification\nDraw an Apple", 270, 180);
+			textSize(18); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(30);
+			text("Quick Draw!\n20 classes classification\nSee Classes name in Model Information", 270, 180);
 			textLeading(30);
 			pop();
 		}

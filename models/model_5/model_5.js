@@ -467,20 +467,9 @@ class Model_5{
 		    pop();
 
 		    push();
-			let info = "Trained using JAX (Python)\n" +
-			             "Parameters: 35,992\n" +
-			             "Test Accuracy: 95%\n" +
-			             "Epochs: 80\n" +
-			             "Loss Function: Contrastive Loss\n" +
-			             "Optimizer: Mini-Batch Adam.";
-
-			textSize(13); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(18);
-			text(info, 240, 470);
-			pop();
-
-			push();
-			textSize(20); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(18);
-			text("Siamese Network", 240, 110);
+			textSize(18); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(30);
+			text("Siamese Network", 230, 850);
+			textLeading(30);
 			pop();
 		}
 
