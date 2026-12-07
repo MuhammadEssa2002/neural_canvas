@@ -14,11 +14,6 @@ let board1, board2, board3;
 
 let device;
 
-let show_shadow = true;
-let show_lines = true;
-let dark_mode = true;
-let show_labels = true;
-
 const DESIGN_W = 1600;
 const DESIGN_H = 900;
 let S = 1, OX = 0, OY = 0;
@@ -28,19 +23,7 @@ let infoWindow = false;
 let model4deactivted = true;
 let model4activted = false;
 
-// ---------- BUTTON THEME (shared by every button) ----------
-const BUTTON_STYLE = {
-  fontFamily: 'RobotoLocal',
-  fontUrl: 'fonts/Roboto-Regular.ttf',
-  fontWeight: 'normal',
-  fontSize: 20,
-  borderWidth: 1,
-  radius: { tl: 0, tr: 20, br: 0, bl: 20 },
-  normal:  { bg: '#20273450', color: '#D3DAD9', border: '#444444' },
-  hover:   { bg: '#09154050', color: '#ffffff', border: '#888888' },
-  pressed: { bg: '#666666', color: '#ffffff', border: '#aaaaaa' },
-  transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
-};
+
 
 // ---------- BUTTON LAYOUT (design space 1600x900 only) ----------
 const CLEAR_BTN = { x: 115, y: 580, w: 300, h: 60, f:20 };
@@ -70,7 +53,12 @@ const SELECT_STYLE = {
 };
 let modelSelect;
 
+let themeSelect;
+
 let ang=0;
+
+let config;
+let theme = [];
 
 function preload() {
   model_details = loadJSON("models/models_details.json");
@@ -82,15 +70,21 @@ function preload() {
   model6 = loadJSON("models/model_6/mnist_model_6.json");
   model7 = loadJSON("models/model_7/mnist_model_7.json");
 
+  config = loadJSON("themes/theme_0.json");
+
+  for(let i=0;i<7;i++){
+    theme.push(loadJSON(`themes/theme_${i}.json`));
+  }
+
   default_font = loadFont("fonts/Roboto-Regular.ttf");
   arabic_font = loadFont("fonts/NotoNaskhArabic-Regular.ttf");
   farsi_font = loadFont("fonts/Parastoo-Regular.ttf");
 
-  img_1 = loadImage('assets/img_1.jpg');
-  img_2 = loadImage('assets/img_2.jpg');
-  img_3 = loadImage('assets/img_3.jpg');
-  img_4 = loadImage('assets/img_4.jpg');
-  img_5 = loadImage('assets/img_5.jpg');
+  img_1 = loadImage('assets/wallpapers/img_1.jpg');
+  img_2 = loadImage('assets/wallpapers/img_2.jpg');
+  img_3 = loadImage('assets/wallpapers/img_3.jpg');
+  img_4 = loadImage('assets/wallpapers/img_4.jpg');
+  img_5 = loadImage('assets/wallpapers/img_5.jpg');
 
   for(let i=0;i<7;i++){
     let exp_img = loadImage(`assets/examples/example_${i+1}.png`);
@@ -100,6 +94,21 @@ function preload() {
   github_logo = loadImage("assets/icons/brand-github.png");
   star_logo = loadImage("assets/icons/star.png");
 }
+
+// ---------- BUTTON THEME (shared by every button) ----------
+let BUTTON_STYLE = {
+  fontFamily: 'RobotoLocal',
+  fontUrl: 'fonts/Roboto-Regular.ttf',
+  fontWeight: 'normal',
+  fontSize: 20,
+  borderWidth: 1,
+  radius: { tl: 0, tr: 20, br: 0, bl: 20 },
+  normal:  { bg: "#20273450", color: '#D3DAD9', border: '#444444' },
+  hover:   { bg: '#09154050', color: '#ffffff', border: '#888888' },
+  pressed: { bg: '#666666', color: '#ffffff', border: '#aaaaaa' },
+  transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
+};
+
 
 function computeScale() {
   S  = min(width / DESIGN_W, height / DESIGN_H);
@@ -111,6 +120,10 @@ function computeScale() {
 function mx() { return (mouseX - OX) / S; }
 function my() { return (mouseY - OY) / S; }
 
+let show_shadow = true;
+let show_lines = true;
+let show_labels = true;
+
 function setup() {
 
   loadButtonFont();
@@ -120,7 +133,12 @@ function setup() {
   computeScale();
   textFont(default_font);
   angleMode(DEGREES);
-  frameRate(30);
+  frameRate(config.frame_rate);
+
+  BUTTON_STYLE.normal = { bg: config.buttons.color, color:config.buttons.text_color, border: config.buttons.stroke_color };
+  BUTTON_STYLE.hover = { bg: config.buttons.hover_color, color:config.buttons.hover_text_color, border: config.buttons.hover_stroke_color };
+  BUTTON_STYLE.pressed = { bg: config.buttons.pressed_color, color:config.buttons.pressed_text_color, border: config.buttons.pressed_stroke_color };
+  BUTTON_STYLE.borderWidth = config.buttons.stroke_size;
 
   // other options (rows, cols, cellSize, brushSize, colors...) use class defaults
   let bSz = 2;
@@ -129,7 +147,7 @@ function setup() {
   board2 = new DrawingBoard({ x: 100, y: 100 });
   board3 = new DrawingBoard({ x: 100, y: 550 });
 
-  bg_img = [img_4, img_5, img_1, img_2, img_3, "#222222", 0];
+  bg_img = [img_1, img_2, img_3, img_4, img_5, "#222222", 0];
   mods = [new Model_1(model1), new Model_2(model2), new Model_3(model3), new Model_4(model4), new Model_5(model5),new Model_6(model6),new Model_7(model7)];
 
   repo_stars = 103;
@@ -140,12 +158,24 @@ function setup() {
   device = detectDevice();
 
   bgButton = createDesignButton('Change Background', {x: 100, y: 10, w: 200, h: 30, f:15}, changeBackground);
-  labelButton = createDesignButton('Hide Labels', {x: 300 + 10, y: 10, w: 200, h: 30, f:15}, showLabels);
+  if(config.labels.show_labels){
+    show_labels = config.labels.show_labels
+    labelButton = createDesignButton('Hide Labels', {x: 300 + 10, y: 10, w: 200, h: 30, f:15}, showLabels);
+  }else{
+    show_labels = config.labels.show_labels
+    labelButton = createDesignButton('Show Labels', {x: 300 + 10, y: 10, w: 200, h: 30, f:15}, showLabels);
+  }
+  
 
 
   if(device == "computer"){
+    if(!config.shadow.default_shadow){
+      show_shadow = config.shadow.default_shadow;
+      shadowButton = createDesignButton('Show Shadows', {x: 700 + 30, y: 10, w: 200, h: 30, f:15}, showShadow);
+    }else{
+      shadowButton = createDesignButton('Hide Shadows', {x: 700 + 30, y: 10, w: 200, h: 30, f:15}, showShadow);
+    }
     lineButton = createDesignButton('Hide Network Connections', {x: 500 + 20, y: 10, w: 200, h: 30, f:15}, showConnections);
-    shadowButton = createDesignButton('Hide Shadows', {x: 700 + 30, y: 10, w: 200, h: 30, f:15}, showShadow);
   }else{
     show_shadow = false;
     show_lines = false;
@@ -171,6 +201,13 @@ function setup() {
   v => { active = int(v); }
   );
 
+  themeSelect = createDesignSelect(
+  [{label:"Default Theme",value:0},{label:"Rose Theme",value:1},{label:"BlackGold Theme",value:2},{label:"Cyberpunk Theme",value:3},{label:"Nature Theme",value:4},
+    {label:"Light Theme",value:5},{label:"Minimal Light",value:6}],
+  { x: 1100 + 50, y: 10, w: 200, h: 30, f:15 },
+  v => { changeTheme(v); }
+  );
+
   positionUI();
 
   
@@ -186,46 +223,66 @@ function windowResized() {
 
 
 function draw() {
-  background(bg_img[bg_img_index]);
+  if(config.color_backgroud.activate){
+    background(config.color_backgroud.color);
+  }else{
+    background(bg_img[bg_img_index]);
+  }
+  
 
   translate(OX, OY);
   scale(S);
 
   push();
   rectMode(CENTER);
-  rotate(0);
-  stroke(50);
-  strokeWeight(1.5);
 
+  if(config.backdrop_panels.show_panels){
 
+    stroke(config.backdrop_panels.stroke_color);
+    strokeWeight(config.backdrop_panels.stroke_size);
+    shadow(config.backdrop_panels.shadow_blur,
+    config.backdrop_panels.shadow_color,
+    config.backdrop_panels.shadow_x_offset,
+    config.backdrop_panels.shadow_y_offset,
+    show_shadow);
 
-  if(show_shadow){
-    drawingContext.shadowBlur = 10;
-    drawingContext.shadowColor = color(10);
-    drawingContext.shadowOffsetX = 20*sin(120);
-    drawingContext.shadowOffsetY = 20*cos(120);
+    fill(config.backdrop_panels.panels_color);
+
+    rect(810+10*cos(ang),440+5*sin(ang),1450,780,40,0,40,0);
+
+    rect(790+10*sin(ang+45),460+5*cos(ang),1450,780,40,0,40,0);
+
+    rect(770,480+5*cos(ang+45),1450,780,40,0,40,0);
   }
-  fill("#21212160");
-  
-  rect(810+10*cos(ang),440+5*sin(ang),1450,780,40,0,40,0)
-
-  rect(790+10*sin(ang+45),460+5*cos(ang),1450,780,40,0,40,0)
-
-  rect(770,480+5*cos(ang+45),1450,780,40,0,40,0)
-
-  rect(1370+5*cos(ang),130+5*sin(ang+65),200,40,40,0,40,0)
-
-  ang += 2;
   pop();
 
   push();
-  image(github_logo,1280+5*cos(ang),115+5*sin(ang+65),30,30);
-  fill("#D3DAD9");
-  textSize(20);
-  text("Star",1320+5*cos(ang),137+5*sin(ang+65))
-  image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
-  text(repo_stars,1420+5*cos(ang),137+5*sin(ang+65))
+  rectMode(CENTER);
+  if(config.github_star_panel.show_panels){
+
+    stroke(config.github_star_panel.stroke_color);
+    strokeWeight(config.github_star_panel.stroke_size);
+    shadow(config.github_star_panel.shadow_blur,
+    config.github_star_panel.shadow_color,
+    config.github_star_panel.shadow_x_offset,
+    config.github_star_panel.shadow_y_offset,
+    show_shadow);
+
+    fill(config.github_star_panel.panels_color);
+
+    rect(1370+5*cos(ang),130+5*sin(ang+65),200,40,40,0,40,0)
+    image(github_logo,1280+5*cos(ang),115+5*sin(ang+65),30,30);
+    fill(config.github_star_panel.text_color);
+    noStroke();
+    textSize(20);
+    text("Star",1320+5*cos(ang),137+5*sin(ang+65))
+    image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
+    text(111,1420+5*cos(ang),137+5*sin(ang+65))
+
+  }
   pop();
+
+  ang += config.panel_animation_speed;
 
   if (active === 4) {
     if(model4deactivted){
@@ -265,23 +322,22 @@ function draw() {
     model4activted = false;
   }
 
+  // Information Window
   push();
   if(infoWindow){
     push();
     rectMode(CENTER);
-    stroke(50);
-    strokeWeight(1.5);
+    stroke(config.info_window.stroke_color);
+    strokeWeight(config.info_window.stroke_size);
 
-    drawingContext.shadowBlur = 10;
-    drawingContext.shadowColor = color(5);
-    drawingContext.shadowOffsetX = 10*sin(120);
-    drawingContext.shadowOffsetY = 10*cos(120);
-    fill("#212121FF");
+    shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, true);
+
+    fill(config.info_window.color);
     rect(770,480,1250,700,40,0,40,0);
     pop();
 
     push();
-    fill("#D3DAD9");
+    fill(config.info_window.text_color);
     textAlign(CENTER,CENTER);
     textSize(25);
     text(model_details.models[active]["name"],770,150);
@@ -308,20 +364,14 @@ function draw() {
     pop();
 
     push();
-    drawingContext.shadowBlur = 10;
-    drawingContext.shadowColor = color(5);
-    drawingContext.shadowOffsetX = 10*sin(120);
-    drawingContext.shadowOffsetY = 10*cos(120);
-    stroke(50);
+    shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, true);
+    stroke(config.info_window.line_color);
     strokeWeight(2);
     line(770/1.2,300,770/1.2,690);
     pop();
 
     push();
-    drawingContext.shadowBlur = 10;
-    drawingContext.shadowColor = color(10);
-    drawingContext.shadowOffsetX = 10*sin(120);
-    drawingContext.shadowOffsetY = 10*cos(120);
+    shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, true);
     image(examples[active],700,310,650,350);
     pop();
     
@@ -431,12 +481,25 @@ function changeBackground(){
 }
 
 function showLabels(){
+  
   show_labels = !show_labels;
   if(show_labels){
     labelButton.el.html("Hide Labels");
   }else{
     labelButton.el.html("Show Labels");
   }
+}
+
+function changeTheme(value){
+  config = theme[value];
+  BUTTON_STYLE.normal = { bg: config.buttons.color, color:config.buttons.text_color, border: config.buttons.stroke_color };
+  BUTTON_STYLE.hover = { bg: config.buttons.hover_color, color:config.buttons.hover_text_color, border: config.buttons.hover_stroke_color };
+  BUTTON_STYLE.pressed = { bg: config.buttons.pressed_color, color:config.buttons.pressed_text_color, border: config.buttons.pressed_stroke_color };
+  BUTTON_STYLE.borderWidth = config.buttons.stroke_size;
+  if(value<5){
+    bg_img_index = value;
+  }
+  positionUI();
 }
 
 function showConnections(){
@@ -499,5 +562,17 @@ function detectDevice() {
     }
 
     return device;
+}
+
+// Shadow Function
+
+function shadow(blur,shadow_color,x_offset,y_offset,show){
+  if(show){
+    drawingContext.shadowBlur = blur;
+    drawingContext.shadowColor = color(shadow_color);
+    drawingContext.shadowOffsetX = x_offset;
+    drawingContext.shadowOffsetY = y_offset;
+  }
+  
 }
 

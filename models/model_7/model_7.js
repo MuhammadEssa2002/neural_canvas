@@ -31,8 +31,6 @@ class Model_7 {
         this.L1_n = [];
 		this.L2_n = [];
 		this.L3_n = [];
-		this.ang = 120;
-		this.r = 20;
 
 		this.dot_pos = 6;
 		this.dot_num = 3;
@@ -157,41 +155,47 @@ class Model_7 {
 		push();
 		if(show_labels){
 			noFill();
-			stroke("#D3DAD9");
-			strokeWeight(2);
+			stroke(config.labels.shape_color);
+			strokeWeight(config.labels.stroke_size);
 			rect(850,145,260,700,20,0,20,0);
 			rect(450,145,150,700,0,20,0,20);
 			rect(650,145,150,700,0,20,0,20);
 		}
-
-		if(show_shadow){
-				drawingContext.shadowBlur = 10;
-				drawingContext.shadowColor = color(10);
-				drawingContext.shadowOffsetX = this.r*sin(this.ang);
-				drawingContext.shadowOffsetY = this.r*cos(this.ang);
-			}
-		
-		stroke(255);
-  		strokeWeight(0.1);
+		pop();
 
 		push();
-		fill("#09154050");
+
+		shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, show_shadow);
+		
+		stroke(config.hidden_layer.stroke_color);
+  		strokeWeight(config.hidden_layer.stroke_size);
+
+		push();
+		fill(config.first_hidden_layer.layer_color);
 		rect(this.L1_n[0][0]-70/2,150,70,640,20,20,20,20);
 		pop();
 
 		push();
-		fill("#21183250");
+		fill(config.second_hidden_layer.layer_color);
 		rect(this.L2_n[0][0]-70/2,150,70,640,20,20,20,20);
 		pop();
 
 		pop();
+
+		// Connections
 		if(!empty && show_lines){
 			push();
 			for(let i=0;i<this.L2_n.length;i++){
 			  for(let j=0;j<this.L1_n.length;j++){
 			    let c2 = map(this.A3_data[i][0],0,0.8,0,1);
-			    stroke(255, 209, 209,c2*255);
-			    strokeWeight(1);
+			    stroke(
+				    lerpColor(
+				        color(config.first_connection.deactive_connection_color),
+				        color(config.first_connection.active_connection_color),
+				        c2
+				    )
+				);
+			    strokeWeight(config.first_connection.connection_stroke_size);
 			    line(this.L1_n[j][0],this.L1_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
 			  }
 			}
@@ -201,42 +205,51 @@ class Model_7 {
 			for(let i=0;i<this.L2_n.length;i++){
 			  for(let j=0;j<this.L3_n.length;j++){
 			    let c3 = map(this.A4_data[j],0,0.8,0,1);
-			    stroke(226, 62, 87,c3*255);
-			    strokeWeight(1);
+			    stroke(
+				    lerpColor(
+				        color(config.second_connection.deactive_connection_color),
+				        color(config.second_connection.active_connection_color),
+				        c3
+				    )
+				);
+				strokeWeight(config.second_connection.connection_stroke_size);
 			    line(this.L3_n[j][0],this.L3_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
 			  }
 			}
 			pop();
 		}
 
+		// neurons_color_values
 		push();
 
-		if(show_shadow){
-				drawingContext.shadowBlur = 10;
-				drawingContext.shadowColor = color(10);
-				drawingContext.shadowOffsetX = this.r*sin(this.ang);
-				drawingContext.shadowOffsetY = this.r*cos(this.ang);
-			}
+		shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, show_shadow);
 
 		push();
 		for(let i=0;i<this.L1_n.length;i++){
 			if((i>=this.dot_pos) && i<=(this.dot_pos+this.dot_num-1)){
-				stroke(100,100,255);
-				strokeWeight(1);
+				stroke(color(config.first_hidden_layer.neuron_stroke_color));
+				strokeWeight(config.first_hidden_layer.neuron_stroke_size);
 				fill(0);
 				circle(this.L1_n[i][0],this.L1_n[i][1],10)
 			}else{
 				rectMode(CENTER,CENTER);
 				let c1 = map(this.A2_data[i],0,12,0,1);
-				stroke(100,100,255);
-				strokeWeight(1);
-				fill(c1*100,c1*100,c1*255);
+				stroke(color(config.first_hidden_layer.neuron_stroke_color));
+				strokeWeight(config.first_hidden_layer.neuron_stroke_size);
+				fill(
+				    lerpColor(
+				        color(config.first_hidden_layer.min_neuron_color),
+				        color(config.first_hidden_layer.max_neuron_color),
+				        c1
+				    )
+				);
 				rect(this.L1_n[i][0],this.L1_n[i][1],40,30,20,0,20,0);
 
 				push();
+				noStroke();
 				textSize(10);
 				textAlign(CENTER, CENTER);
-				fill(255);
+				fill(color(config.first_hidden_layer.neuron_value_color));
 				text(this.A2_data[i][0].toFixed(3),this.L1_n[i][0],this.L1_n[i][1]);
 				pop();
 			}
@@ -246,22 +259,29 @@ class Model_7 {
 		push();
 		for(let i=0;i<this.L2_n.length;i++){
 		  	if((i>=this.dot_pos) && i<=(this.dot_pos+this.dot_num-1)){
-				stroke(255,209,209);
-				strokeWeight(1);
+				stroke(color(config.second_hidden_layer.neuron_stroke_color));
+				strokeWeight(config.second_hidden_layer.neuron_stroke_size);
 				fill(0);
 				circle(this.L2_n[i][0],this.L2_n[i][1],10)
 			}else{
 				rectMode(CENTER,CENTER);
 				let colo = map(this.A3_data[i][0],0,18,0,1);
-				stroke(255,209,209);
-				strokeWeight(1);
-				fill(colo*255,colo*209,colo*209);
+				stroke(color(config.second_hidden_layer.neuron_stroke_color));
+				strokeWeight(config.second_hidden_layer.neuron_stroke_size);
+				fill(
+				    lerpColor(
+				        color(config.second_hidden_layer.min_neuron_color),
+				        color(config.second_hidden_layer.max_neuron_color),
+				        colo
+				    )
+				);
 				rect(this.L2_n[i][0],this.L2_n[i][1],40,30,0,20,0,20);
 
 				push();
+				noStroke();
 				textSize(10);
 				textAlign(CENTER, CENTER);
-				fill(255);
+				fill(color(config.second_hidden_layer.neuron_value_color));
 				text(this.A3_data[i][0].toFixed(3),this.L2_n[i][0],this.L2_n[i][1]);
 				pop();
 			}
@@ -272,15 +292,22 @@ class Model_7 {
 		for(let i=0;i<this.L3_n.length;i++){
 		  rectMode(CENTER,CENTER);
 		  let colo = map(this.A4_data[i],0,1,0,1);
-		  stroke(255,62,87);
-		  strokeWeight(1);
-		  fill(colo*255,colo*62,colo*87);
+		  stroke(color(config.output_layer.neuron_stroke_color));
+		  strokeWeight(config.output_layer.neuron_stroke_size);
+		  fill(
+			    lerpColor(
+			        color(config.output_layer.min_neuron_color),
+			        color(config.output_layer.max_neuron_color),
+			        colo
+			    )
+			);
 		  rect(this.L3_n[i][0],this.L3_n[i][1],60,22,0,20,20,20);
 
 		  push();
-		  textSize(15);
+		  noStroke();
+		  textSize(10);
 		  textAlign(CENTER, CENTER);
-		  fill(255);
+		  fill(color(config.output_layer.neuron_value_color));
 		  text(this.A4_data[i].toFixed(3),this.L3_n[i][0],this.L3_n[i][1]);
 		  pop();
 		}
@@ -291,21 +318,16 @@ class Model_7 {
 
 		push()
 		rectMode(CENTER,CENTER);
-		if(show_shadow){
-			drawingContext.shadowBlur = 10;
-			drawingContext.shadowColor = color(10);
-			drawingContext.shadowOffsetX = this.r*sin(this.ang);
-			drawingContext.shadowOffsetY = this.r*cos(this.ang);
-		}
-  		fill("#21212190");
-  		stroke(255);
-  		strokeWeight(0.1);
+		
+		shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, show_shadow);
+
+  		fill(config.prediction_bar.color);
+  		stroke(config.prediction_bar.stroke_color);
+  		strokeWeight(config.prediction_bar.stroke_size);
   		rect(1370,440,230,60,20,0,20,20);
   		if(!empty){
-		    fill("#D3DAD9");
+		    fill(config.prediction_bar.text_color);
 		    textSize(50);
-		    //stroke(252, 173, 56);
-  			//strokeWeight(5);
   			noStroke();
 		    textAlign(CENTER, CENTER);
 		    text(this.labels[this.predict()],1370,430);
@@ -313,64 +335,59 @@ class Model_7 {
 	    pop();
 
 	    if(show_labels){
+
+	    	fill(config.labels.text_color);
+
 			push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("Fully Connected Layer",(2*850+260)/2,130);
 		    pop();
 
 		    push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("1st Convolutional Layer",(2*450+150)/2,130);
 		    pop();
 
 		    push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("16 Filters",(2*450+150)/2,830);
 		    pop();
 
 		    push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("2nd Convolutional Layer",(2*650+150)/2,130);
 		    pop();
 
 		    push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("32 Filters",(2*650+150)/2,830);
 		    pop();
 
 		    push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("60 Neurons",(2*this.L1_n[0][0])/2,820);
 		    pop();
 
 		    push();
 		    textSize(15);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("40 Neurons",(2*this.L2_n[0][0])/2,820);
 		    pop();
 
 		    push();
 		    textSize(20);
-		    fill("#D3DAD9");
 			textAlign(CENTER, CENTER);
 			text("Prediction",(2*1370)/2,500);
 		    pop();
 
 			push();
-			textSize(18); textAlign(CENTER, CENTER); fill("#D3DAD9"); textLeading(30);
+			textSize(18); textAlign(CENTER, CENTER); textLeading(30);
 			text("Quick Draw!\n20 classes classification\nSee Classes name in Model Information", 270, 180);
 			textLeading(30);
 			pop();
