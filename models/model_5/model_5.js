@@ -174,95 +174,52 @@ class Model_5{
 
 		// Connections
 		if(boardMatrix_not_empty && show_lines){
-			push();
-			for(let i=0;i<this.L2_n.length;i++){
-			  for(let j=0;j<this.L1_n.length;j++){
-			    let c2 = map(A2_arr[0][i][0].toFixed(3),0,1,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.first_connection.deactive_connection_color),
-				        color(config.first_connection.active_connection_color),
-				        c2
-				    )
-				);
-			    strokeWeight(config.first_connection.connection_stroke_size);
-			    line(this.L1_n[j][0],this.L1_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
-
-			    let c3 = map(A2_arr[1][i][0].toFixed(3),0,1,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.first_connection.deactive_connection_color),
-				        color(config.first_connection.active_connection_color),
-				        c3
-				    )
-				);
-			    strokeWeight(config.first_connection.connection_stroke_size);
-			    line(this.L1_n[j][0],this.L1_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
-			  }
+			/*
+			utils/drawings.js/weights_connections
+			*/
+			for (let i=0;i<2;i++){
+				weights_connections(this.L1_n, // pos_array_1
+								this.L2_n, // pos_array_2
+								A2_arr[i], // weights_array
+								config.first_connection.active_connection_color, // active_color
+								config.first_connection.deactive_connection_color, // inactive_color
+								config.first_connection.connection_stroke_size, // storke_size
+								0, // min_weight_value
+								0.3 // max_weight_value
+								);
 			}
-			pop();
-
-			push();
-			for(let i=0;i<this.L3_n.length;i++){
-			  for(let j=0;j<this.L2_n.length;j ++){
-			    let c4 = map(A3_arr[0][j][0].toFixed(3),0,1,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.second_connection.deactive_connection_color),
-				        color(config.second_connection.active_connection_color),
-				        c4
-				    )
-				);
-				strokeWeight(config.second_connection.connection_stroke_size);
-			    line(this.L3_n[j][0],this.L3_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
-
-			    let c5 = map(A3_arr[1][j][0].toFixed(3),0,0.3,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.second_connection.deactive_connection_color),
-				        color(config.second_connection.active_connection_color),
-				        c5
-				    )
-				);
-				strokeWeight(config.second_connection.connection_stroke_size);
-			    line(this.L3_n[j][0],this.L3_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
-			  }
+			
+			for (let i=0;i<2;i++){
+				weights_connections(this.L2_n, // pos_array_1
+								this.L3_n, // pos_array_2
+								A3_arr[i], // weights_array
+								config.second_connection.active_connection_color, // active_color
+								config.second_connection.deactive_connection_color, // inactive_color
+								config.second_connection.connection_stroke_size, // storke_size
+								0, // min_weight_value
+								0.3 // max_weight_value
+								);
 			}
-			pop();
 
-			push();
-			for(let i=0;i<this.L3_n.length;i++){
-			  for(let j=0;j<this.L4_n.length;j ++){
-			    let c6 = map(A4_arr[0][j][0],-0.2,0.15,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.third_connection.deactive_connection_color),
-				        color(config.third_connection.active_connection_color),
-				        c6
-				    )
-				);
-				strokeWeight(config.third_connection.connection_stroke_size);
-			    line(this.L4_n[j][0],this.L4_n[j][1],this.L3_n[i][0],this.L3_n[i][1]);
-			  }
-			}
-			pop();
+			weights_connections(this.L3_n, // pos_array_1
+								this.L4_n, // pos_array_2
+								A4_arr[0], // weights_array
+								config.third_connection.active_connection_color, // active_color
+								config.third_connection.deactive_connection_color, // inactive_color
+								config.third_connection.connection_stroke_size, // storke_size
+								-0.2, // min_weight_value
+								0.15 // max_weight_value
+								);
 
-			push();
-			for(let i=0;i<this.L3_n.length;i++){
-			  for(let j=0;j<this.L5_n.length;j ++){
-			    let c6 = map(A4_arr[1][j][0],-0.2,0.15,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.third_connection.deactive_connection_color),
-				        color(config.third_connection.active_connection_color),
-				        c6
-				    )
-				);
-				strokeWeight(config.third_connection.connection_stroke_size);
-			    line(this.L5_n[j][0],this.L5_n[j][1],this.L3_n[i][0],this.L3_n[i][1]);
-			  }
-			}
-			pop();
+			weights_connections(this.L3_n, // pos_array_1
+								this.L5_n, // pos_array_2
+								A4_arr[1], // weights_array
+								config.third_connection.active_connection_color, // active_color
+								config.third_connection.deactive_connection_color, // inactive_color
+								config.third_connection.connection_stroke_size, // storke_size
+								-0.2, // min_weight_value
+								0.15 // max_weight_value
+								);
 		}
 
 		// neurons_color_values

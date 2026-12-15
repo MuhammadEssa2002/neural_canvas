@@ -277,7 +277,7 @@ function draw() {
     textSize(20);
     text("Star",1320+5*cos(ang),137+5*sin(ang+65))
     image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
-    text(113,1420+5*cos(ang),137+5*sin(ang+65))
+    text(135,1420+5*cos(ang),137+5*sin(ang+65))
 
   }
   pop();

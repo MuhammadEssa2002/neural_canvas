@@ -2,133 +2,133 @@
   "frame_rate": 30,
   "color_backgroud": {
     "activate": true,
-    "color": "#D9D8D3"
+    "color": "#DCE9E8"
   },
   "shadow": {
     "default_shadow": true,
     "blur": 8,
-    "color": "#00000022",
+    "color": "#29464A1C",
     "x_offset": 4,
     "y_offset": -4
   },
   "backdrop_panels": {
     "show_panels": true,
-    "panels_color": "#E8E7E3B0",
-    "shadow_color": "#0000001C",
+    "panels_color": "#D3E3E1E8",
+    "shadow_color": "#29464A20",
     "shadow_blur": 14,
     "shadow_x_offset": 4,
     "shadow_y_offset": -4,
-    "stroke_color": "#B8B7B1",
+    "stroke_color": "#A9C2BF",
     "stroke_size": 1
   },
   "github_star_panel": {
     "show_panels": true,
-    "panels_color": "#E8E7E3B0",
-    "shadow_color": "#0000001C",
+    "panels_color": "#D3E3E1E8",
+    "shadow_color": "#29464A20",
     "shadow_blur": 14,
     "shadow_x_offset": 4,
     "shadow_y_offset": -4,
-    "stroke_color": "#B8B7B1",
+    "stroke_color": "#A9C2BF",
     "stroke_size": 1,
     "stars": 110,
-    "text_color": "#2E2E2C"
+    "text_color": "#294247"
   },
   "info_window": {
-    "color": "#E8E7E3FF",
-    "text_color": "#2E2E2C",
-    "stroke_color": "#B8B7B1",
+    "color": "#D9E7E5FF",
+    "text_color": "#294247",
+    "stroke_color": "#A9C2BF",
     "stroke_size": 1.5,
-    "line_color": "#C9C8C2"
+    "line_color": "#B9D0CD"
   },
   "labels": {
     "show_labels": true,
-    "shape_color": "#55554F",
+    "shape_color": "#52777A",
     "stroke_size": 1.5,
-    "text_color": "#2E2E2C"
+    "text_color": "#294247"
   },
   "first_hidden_layer": {
-    "layer_color": "#00000010",
-    "max_neuron_color": "#232321",
-    "min_neuron_color": "#CFCEC9",
-    "neuron_value_color": "#1A1A18",
-    "neuron_stroke_color": "#A5A49E",
+    "layer_color": "#4A9A9A12",
+    "max_neuron_color": "#397F83",
+    "min_neuron_color": "#C8DEDA",
+    "neuron_value_color": "#203A3E",
+    "neuron_stroke_color": "#91B7B3",
     "neuron_stroke_size": 1
   },
   "second_hidden_layer": {
-    "layer_color": "#00000010",
-    "max_neuron_color": "#3D3D3A",
-    "min_neuron_color": "#CFCEC9",
-    "neuron_value_color": "#1A1A18",
-    "neuron_stroke_color": "#A5A49E",
+    "layer_color": "#4A9A9A12",
+    "max_neuron_color": "#4B9294",
+    "min_neuron_color": "#C8DEDA",
+    "neuron_value_color": "#203A3E",
+    "neuron_stroke_color": "#91B7B3",
     "neuron_stroke_size": 1
   },
   "third_hidden_layer": {
-    "layer_color": "#00000010",
-    "max_neuron_color": "#575753",
-    "min_neuron_color": "#CFCEC9",
-    "neuron_value_color": "#1A1A18",
-    "neuron_stroke_color": "#A5A49E",
+    "layer_color": "#4A9A9A12",
+    "max_neuron_color": "#5B8F91",
+    "min_neuron_color": "#C8DEDA",
+    "neuron_value_color": "#203A3E",
+    "neuron_stroke_color": "#91B7B3",
     "neuron_stroke_size": 1
   },
   "output_layer": {
-    "layer_color": "#3B63B816",
-    "max_neuron_color": "#3B63B8",
-    "min_neuron_color": "#CFCEC9",
-    "neuron_value_color": "#1A1A18",
-    "neuron_stroke_color": "#8A9FCB",
+    "layer_color": "#55AEB51C",
+    "max_neuron_color": "#3199A2",
+    "min_neuron_color": "#C8DEDA",
+    "neuron_value_color": "#203A3E",
+    "neuron_stroke_color": "#80BFC0",
     "neuron_stroke_size": 1
   },
   "embedding_layer": {
-    "layer_color": "#5F6B7C16",
-    "max_neuron_color": "#5F6B7C",
-    "min_neuron_color": "#CFCEC9",
-    "neuron_value_color": "#1A1A18",
-    "neuron_stroke_color": "#A3AAB5",
+    "layer_color": "#6D9DAA18",
+    "max_neuron_color": "#668C9A",
+    "min_neuron_color": "#C8DEDA",
+    "neuron_value_color": "#203A3E",
+    "neuron_stroke_color": "#A1C0C4",
     "neuron_stroke_size": 1
   },
   "hidden_layer": {
-    "stroke_color": "#BEBDB7",
+    "stroke_color": "#B6CECB",
     "stroke_size": 0.5
   },
   "first_connection": {
-    "active_connection_color": "#232321",
-    "deactive_connection_color": "#23232100",
+    "active_connection_color": "#171B1B",
+    "deactive_connection_color": "#171B1B00",
     "connection_stroke_size": 1
   },
   "second_connection": {
-    "active_connection_color": "#3D3D3A",
-    "deactive_connection_color": "#3D3D3A00",
+    "active_connection_color": "#171B1B",
+    "deactive_connection_color": "#171B1B00",
     "connection_stroke_size": 1
   },
   "third_connection": {
-    "active_connection_color": "#3D3D3A",
-    "deactive_connection_color": "#3D3D3A00",
+    "active_connection_color": "#171B1B",
+    "deactive_connection_color": "#171B1B00",
     "connection_stroke_size": 1
   },
   "prediction_bar": {
-    "color": "#E8E7E3E0",
-    "stroke_color": "#B8B7B1",
+    "color": "#D3E3E1F0",
+    "stroke_color": "#A9C2BF",
     "stroke_size": 1.2,
-    "text_color": "#2E2E2C"
+    "text_color": "#294247"
   },
   "distance_meter": {
-    "color_1": "#232321",
-    "color_2": "#5F6B7C",
-    "color_3": "#3B63B8",
-    "stroke_color": "#B8B7B1",
+    "color_1": "#397F83",
+    "color_2": "#668C9A",
+    "color_3": "#3199A2",
+    "stroke_color": "#B5CECB",
     "stroke_size": 1.5,
-    "text_color": "#2E2E2C"
+    "text_color": "#294247"
   },
   "buttons": {
-    "color": "#E2E1DDA0",
-    "text_color": "#2E2E2C",
-    "stroke_color": "#B3B2AC",
-    "hover_color": "#D2D1CC",
-    "hover_text_color": "#000000",
-    "hover_stroke_color": "#77766F",
-    "pressed_color": "#2E2E2C",
-    "pressed_text_color": "#E8E7E3",
-    "pressed_stroke_color": "#000000",
+    "color": "#D3E3E1D0",
+    "text_color": "#294247",
+    "stroke_color": "#A4BFBC",
+    "hover_color": "#C0DAD7",
+    "hover_text_color": "#203A3E",
+    "hover_stroke_color": "#6EA9A8",
+    "pressed_color": "#397F83",
+    "pressed_text_color": "#F0F7F6",
+    "pressed_stroke_color": "#2F7074",
     "stroke_size": 1
   },
   "panel_animation_speed": 2

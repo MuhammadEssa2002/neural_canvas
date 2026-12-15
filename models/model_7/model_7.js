@@ -113,7 +113,7 @@ class Model_7 {
 		  this.b4
 		  );
 
-        this.A4 = this.softmax(math.flatten(this.Z4));
+        this.A4 = this.softmax(this.Z4);
         this.A4_data = this.A4.toArray();
 
 
@@ -184,39 +184,28 @@ class Model_7 {
 
 		// Connections
 		if(!empty && show_lines){
-			push();
-			for(let i=0;i<this.L2_n.length;i++){
-			  for(let j=0;j<this.L1_n.length;j++){
-			    let c2 = map(this.A3_data[i][0],0,0.8,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.first_connection.deactive_connection_color),
-				        color(config.first_connection.active_connection_color),
-				        c2
-				    )
-				);
-			    strokeWeight(config.first_connection.connection_stroke_size);
-			    line(this.L1_n[j][0],this.L1_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
-			  }
-			}
-			pop();
+			/*
+			utils/drawings.js/weights_connections
+			*/
+			weights_connections(this.L1_n, // pos_array_1
+								this.L2_n, // pos_array_2
+								this.A3_data, // weights_array
+								config.first_connection.active_connection_color, // active_color
+								config.first_connection.deactive_connection_color, // inactive_color
+								config.first_connection.connection_stroke_size, // storke_size
+								0, // min_weight_value
+								0.8 // max_weight_value
+								);
 
-			push();
-			for(let i=0;i<this.L2_n.length;i++){
-			  for(let j=0;j<this.L3_n.length;j++){
-			    let c3 = map(this.A4_data[j],0,0.8,0,1);
-			    stroke(
-				    lerpColor(
-				        color(config.second_connection.deactive_connection_color),
-				        color(config.second_connection.active_connection_color),
-				        c3
-				    )
-				);
-				strokeWeight(config.second_connection.connection_stroke_size);
-			    line(this.L3_n[j][0],this.L3_n[j][1],this.L2_n[i][0],this.L2_n[i][1]);
-			  }
-			}
-			pop();
+			weights_connections(this.L2_n, // pos_array_1
+								this.L3_n, // pos_array_2
+								this.A4_data, // weights_array
+								config.second_connection.active_connection_color, // active_color
+								config.second_connection.deactive_connection_color, // inactive_color
+								config.second_connection.connection_stroke_size, // storke_size
+								0, // min_weight_value
+								0.8 // max_weight_value
+								);
 		}
 
 		// neurons_color_values
@@ -308,7 +297,7 @@ class Model_7 {
 		  textSize(10);
 		  textAlign(CENTER, CENTER);
 		  fill(color(config.output_layer.neuron_value_color));
-		  text(this.A4_data[i].toFixed(3),this.L3_n[i][0],this.L3_n[i][1]);
+		  text(this.A4_data[i][0].toFixed(3),this.L3_n[i][0],this.L3_n[i][1]);
 		  pop();
 		}
 		pop();
@@ -489,18 +478,18 @@ class Model_7 {
     }
 
     softmax(z) {
-        const maxZ = math.max(z);
-        const expZ = math.map(math.subtract(z, maxZ), v => Math.exp(v));
-        return math.divide(expZ, math.sum(expZ));
-    }
+	    const maxZ = math.max(z);
+	    const expZ = math.map(math.subtract(z, maxZ),exp);
+	    const sumExp = math.sum(expZ);
+
+	    return math.divide(expZ, sumExp);
+	}
 
     predict() {
-	    const p = math.flatten(this.A4_data).valueOf ? math.flatten(this.A4_data).valueOf() : this.A4_data.flat();
-	    let best = -1, bestVal = -Infinity;
-	    for (let i = 0; i < p.length; i++) {
-	        const v = Number(p[i]);
-	        if (v > bestVal) { bestVal = v; best = i; }
-	    }
-	    return best;   // still -1 only if every value is NaN
-	}
+        const predictions = this.A4_data.map(row => row[0]);
+
+        const highestIndex = predictions.indexOf(Math.max(...predictions));
+        
+        return highestIndex;
+    }
 }
