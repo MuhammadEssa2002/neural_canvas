@@ -16,3 +16,51 @@ function weights_connections(pos_array_1,pos_array_2,weights_array,active_color,
 	}
 	pop();
 }
+
+
+function neurons(pos_array,
+	neurons_array,
+	stroke_color,
+	stroke_size,
+	min_neuron_color,
+	max_neuron_color,
+	min_neuron_value,
+	max_neuron_value,
+	text_color,
+	dot_pos,
+	dot_num,
+	rect_values,
+	text_size,
+	with_dots){
+	push();
+	for(let i=0;i<pos_array.length;i++){
+		if((i>=dot_pos) && i<=(dot_pos+dot_num-1) && (with_dots)){
+			stroke(color(stroke_color));
+			strokeWeight(stroke_size);
+			fill(0);
+			circle(pos_array[i][0],pos_array[i][1],10)
+		}else{
+			rectMode(CENTER,CENTER);
+			let c = map(neurons_array[i],min_neuron_value,max_neuron_value,0,1);
+			stroke(color(stroke_color));
+			strokeWeight(stroke_size);
+			fill(
+			    lerpColor(
+			        color(min_neuron_color),
+			        color(max_neuron_color),
+			        c
+			    )
+			);
+			rect(pos_array[i][0],pos_array[i][1],
+				rect_values[0],rect_values[1],rect_values[2],rect_values[3],rect_values[4],rect_values[5]);
+			push();
+			noStroke();
+			textSize(text_size);
+			textAlign(CENTER, CENTER);
+			fill(color(text_color));
+			text(neurons_array[i][0].toFixed(3),pos_array[i][0],pos_array[i][1]);
+			pop();
+		}
+	}
+	pop();
+}

@@ -78,15 +78,12 @@ class Model_1{
 		push();
 
 		shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, show_shadow);
-
 		stroke(config.hidden_layer.stroke_color);
   		strokeWeight(config.hidden_layer.stroke_size);
-
 		push();
 		fill(config.first_hidden_layer.layer_color);
 		rect(560,150,100,640,20,20,20,20);
 		pop();
-
 		push();
 		fill(config.second_hidden_layer.layer_color);
 		rect(930,150,100,640,20,20,20,20);
@@ -124,95 +121,56 @@ class Model_1{
 		// neurons_color_values
 		push();
 		shadow(config.shadow.blur, config.shadow.color, config.shadow.x_offset, config.shadow.y_offset, show_shadow);
-		push();
-		for(let i=0;i<this.L1_n.length;i++){
-			if((i>=this.dot_pos) && i<=(this.dot_pos+this.dot_num-1)){
-				stroke(color(config.first_hidden_layer.neuron_stroke_color));
-				strokeWeight(config.first_hidden_layer.neuron_stroke_size);
-				fill(0);
-				circle(this.L1_n[i][0],this.L1_n[i][1],10)
-			}else{
-				rectMode(CENTER,CENTER);
-				let c1 = map(this.A1_data[i],0,1.5,0,1);
-				stroke(color(config.first_hidden_layer.neuron_stroke_color));
-				strokeWeight(config.first_hidden_layer.neuron_stroke_size);
-				fill(
-				    lerpColor(
-				        color(config.first_hidden_layer.min_neuron_color),
-				        color(config.first_hidden_layer.max_neuron_color),
-				        c1
-				    )
+		/*
+		utils/drawings.js/neurons
+		*/
+		neurons(this.L1_n, // pos_array
+				this.A1_data, // neurons_array
+				config.first_hidden_layer.neuron_stroke_color, // stroke_color
+				config.first_hidden_layer.neuron_stroke_size, // stroke_size
+				config.first_hidden_layer.min_neuron_color, // min_neuron_color
+				config.first_hidden_layer.max_neuron_color, // max_neuron_color
+				0, // min_neuron_value
+				1.5, // max_neuron_value
+				config.first_hidden_layer.neuron_value_color, // text_color
+				this.dot_pos, // dot_pos
+				this.dot_num, // dot_num
+				[40,30,20,0,20,0], // rect_values
+				10, // text_size
+				true // with_dots
 				);
-				rect(this.L1_n[i][0],this.L1_n[i][1],40,30,20,0,20,0);
 
-				push();
-				noStroke();
-				textSize(10);
-				textAlign(CENTER, CENTER);
-				fill(color(config.first_hidden_layer.neuron_value_color));
-				text(this.A1_data[i][0].toFixed(3),this.L1_n[i][0],this.L1_n[i][1]);
-				pop();
-			}
-		}
-		pop();
-
-		push();
-		for(let i=0;i<this.L2_n.length;i++){
-		  	if((i>=this.dot_pos) && i<=(this.dot_pos+this.dot_num-1)){
-				stroke(color(config.second_hidden_layer.neuron_stroke_color));
-				strokeWeight(config.second_hidden_layer.neuron_stroke_size);
-				fill(0);
-				circle(this.L2_n[i][0],this.L2_n[i][1],10)
-			}else{
-				rectMode(CENTER,CENTER);
-				let colo = map(this.A2_data[i][0],0,1.2,0,1);
-				stroke(color(config.second_hidden_layer.neuron_stroke_color));
-				strokeWeight(config.second_hidden_layer.neuron_stroke_size);
-				fill(
-				    lerpColor(
-				        color(config.second_hidden_layer.min_neuron_color),
-				        color(config.second_hidden_layer.max_neuron_color),
-				        colo
-				    )
+		neurons(this.L2_n, // pos_array
+				this.A2_data, // neurons_array
+				config.second_hidden_layer.neuron_stroke_color, // stroke_color
+				config.second_hidden_layer.neuron_stroke_size, // stroke_size
+				config.second_hidden_layer.min_neuron_color, // min_neuron_color
+				config.second_hidden_layer.max_neuron_color, // max_neuron_color
+				0, // min_neuron_value
+				1.2, // max_neuron_value
+				config.second_hidden_layer.neuron_value_color, // text_color
+				this.dot_pos, // dot_pos
+				this.dot_num, // dot_num
+				[40,30,0,20,0,20], // rect_values
+				10, //text_size,
+				true // with_dots
 				);
-				rect(this.L2_n[i][0],this.L2_n[i][1],40,30,0,20,0,20);
 
-				push();
-				noStroke();
-				textSize(10);
-				textAlign(CENTER, CENTER);
-				fill(color(config.second_hidden_layer.neuron_value_color));
-				text(this.A2_data[i][0].toFixed(3),this.L2_n[i][0],this.L2_n[i][1]);
-				pop();
-			}
-		}
-		pop();
-
-		push();
-		for(let i=0;i<this.L3_n.length;i++){
-		  rectMode(CENTER,CENTER);
-		  let colo = map(this.Z3_data[i][0],0,0.6,0,1);
-		  stroke(color(config.output_layer.neuron_stroke_color));
-		  strokeWeight(config.output_layer.neuron_stroke_size);
-		  fill(
-			    lerpColor(
-			        color(config.output_layer.min_neuron_color),
-			        color(config.output_layer.max_neuron_color),
-			        colo
-			    )
-			);
-		  rect(this.L3_n[i][0],this.L3_n[i][1],60,30,0,20,20,20);
-
-		  push();
-		  noStroke();
-		  textSize(15);
-		  textAlign(CENTER, CENTER);
-		  fill(color(config.output_layer.neuron_value_color));
-		  text(this.Z3_data[i][0].toFixed(3),this.L3_n[i][0],this.L3_n[i][1]);
-		  pop();
-		}
-		pop();
-
+		neurons(this.L3_n, // pos_array
+				this.Z3_data, // neurons_array
+				config.output_layer.neuron_stroke_color, // stroke_color
+				config.output_layer.neuron_stroke_size, // stroke_size
+				config.output_layer.min_neuron_color, // min_neuron_color
+				config.output_layer.max_neuron_color, // max_neuron_color
+				0, // min_neuron_value
+				0.6, // max_neuron_value
+				config.output_layer.neuron_value_color, // text_color
+				this.dot_pos, // dot_pos
+				this.dot_num, // dot_num
+				[60,30,5,20,0,20], // rect_values
+				15, //text_size,
+				false // with_dots
+				);
 		pop();
 
 

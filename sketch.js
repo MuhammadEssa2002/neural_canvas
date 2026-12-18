@@ -8,7 +8,7 @@ let default_font, arabic_font, farsi_font;
 
 let github_logo;
 let star_logo;
-let repo_stars;
+let repo_stars = 137;
 
 let board1, board2, board3;
 
@@ -150,8 +150,6 @@ function setup() {
   bg_img = [img_1, img_2, img_3, img_4, img_5, "#222222", 0];
   mods = [new Model_1(model1), new Model_2(model2), new Model_3(model3), new Model_4(model4), new Model_5(model5),new Model_6(model6),new Model_7(model7)];
 
-  repo_stars = 103;
-
   // defined in your index.html; guarded so a missing function doesn't crash setup()
   if (typeof hideLoadingScreen === "function") hideLoadingScreen();
 
@@ -277,7 +275,7 @@ function draw() {
     textSize(20);
     text("Star",1320+5*cos(ang),137+5*sin(ang+65))
     image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
-    text(135,1420+5*cos(ang),137+5*sin(ang+65))
+    text(repo_stars,1420+5*cos(ang),137+5*sin(ang+65))
 
   }
   pop();
