@@ -39,10 +39,6 @@ class Model_6 {
 
 		for (let i = 0; i < 10; i++) { this.L3_n.push([1200, y3]); y3 += 65;}
 
-        // Which of the 8 filters to display
-        this.filter = 0;
-        this.featureBoards = [];
-
         this.featureBoards = [];  // conv output, before ReLU   (26x26)
 		this.reluBoards = [];     // after ReLU                 (26x26)
 		this.poolBoards = [];     // after max pooling          (13x13)
@@ -70,37 +66,44 @@ class Model_6 {
             ? math.reshape(math.flatten(X1), [28, 28]).toArray()
             : math.reshape(math.flatten(X1), [28, 28]);
 
-        // Conv block: (28,28) -> (26,26,8) -> (13,13,8)
-        this.Z1 = this.conv2d(x, this.K1, this.b1);
-        this.C1 = math.map(this.Z1, x => Math.max(0, x));
-        this.A1 = this.maxPool(this.C1);
+        /*
+		utils/math_functions.js
 
-        // Dense block
-        const a1 = this.flatten(this.A1);
+		dense(weight_matrix, input_matrix, bias_matix); ---> W*X + b
+		relu(input_matrix);
+		conv_2d(image_matrix, kernals_matrix, bias_matrix); image:[H][W][Ch];  kernal:[kh][kw][Ch_in][Filters];  bias: [Filters]
+		max_pool(feature_maps, size=2); feature_maps:[H][W][Ch];  size=2:window size 2x2
+		flatten(image_matrix); [H][W][Ch] -> column vector (H*W*C, 1) in NHWC order
+		softmax(input_matrix);
+		argmax(input_vector);
+		*/
 
-        this.Z2 = math.add(
-		  math.multiply(this.L2, a1),
-		  this.b2
-		  );
+        // 1st Conv Layer
+        this.Z1 = conv_2d(x, this.K1, this.b1);
+        this.C1 = relu(this.Z1);
+        // Max Pooling
+        this.A1 = max_pool(this.C1);
 
-        this.A2 = math.map(this.Z2, x => Math.max(0, x));
+        // Fully connected Layers
+        const a1 = flatten(this.A1);
+
+        // 1st Dense Layer
+        this.Z2 = dense(this.L2,a1,this.b2);
+        this.A2 = relu(this.Z2);
         this.A2_data = this.A2.toArray();
 
-        this.Z3 = this.Z3 = math.add(
-		  math.multiply(this.L3, this.A2),
-		  this.b3
-		  );
-
-        this.A3 = math.map(this.Z3, x => Math.max(0, x));
+        // 2nd Dense Layer
+        this.Z3 = dense(this.L3, this.A2,this.b3);
+        this.A3 = relu(this.Z3);
         this.A3_data = this.A3.toArray();
 
-        this.Z4 = math.add(
-		  math.multiply(this.L4, this.A3),
-		  this.b4
-		  );
-
-        this.A4 = this.softmax(this.Z4);
+        // Output Layer
+        this.Z4 = dense(this.L4, this.A3,this.b4);
+        this.A4 = softmax(this.Z4);
         this.A4_data = this.A4.toArray();
+
+
+        this.highestIndex = argmax(this.A4_data);
         ///////////////////////////////////////////////////////////////////////////////////////////////
         const rawX = this.raw ? math.reshape(this.raw, [28, 28]) : x;
 		const empty = rawX.every(row => row.every(v => v === 0));
@@ -112,14 +115,19 @@ class Model_6 {
 		        }
 		    }
 		} else {
-		    const rawZ1 = this.conv2d(rawX, this.K1, this.b1);                // before ReLU
-		    const rawC1 = math.map(rawZ1, x => Math.max(0, x));               // after ReLU
-		    const rawA1 = this.maxPool(rawC1);                                // after max pooling
+		    const rawZ1 = conv_2d(rawX, this.K1, this.b1);
+		    const rawC1 = relu(rawZ1);
+		    const rawA1 = max_pool(rawC1);
 
 		    for (let i = 0; i < 8; i++) {
-		        this.showMap(this.featureBoards[i], rawZ1, i, true);
-		        this.showMap(this.reluBoards[i], rawC1, i);
-		        this.showMap(this.poolBoards[i], rawA1, i);
+		    	/*
+		    	drawingboard/drawingboard.js
+
+		    	show_map(board, feature_maps, feature_map_index, signed); feature_map_index:Index of the feature map to display;  signed:Whether to use signed-value normalization
+		    	*/
+		        show_map(this.featureBoards[i], rawZ1, i, true);
+		        show_map(this.reluBoards[i], rawC1, i);
+		        show_map(this.poolBoards[i], rawA1, i);
 		    }
 		}
 		////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -251,7 +259,7 @@ class Model_6 {
 		    textSize(100);
   			noStroke();
 		    textAlign(CENTER, CENTER);
-		    text(this.predict(),1420,430);
+		    text(this.highestIndex,1420,430);
 		}
 	    pop();
 
@@ -259,164 +267,21 @@ class Model_6 {
 
 	    	fill(config.labels.text_color);
 
-			push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("Fully Connected Layer",(2*850+260)/2,130);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("Convolutional Layer",(2*450+200)/2,130);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("Pooling Layer",(2*720+60)/2,160);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("40 Neurons",(2*this.L1_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("40 Neurons",(2*this.L2_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("Before\nReLU",(2*460+75)/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("After\nReLU",(2*560+75)/2,820);
-		    pop();
-
-		    push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Prediction",1420,540);
-		    pop();
-
-		    push();
-			textSize(18); textAlign(CENTER, CENTER); textLeading(30);
-			text("CNN on MNIST", 270, 180);
-			textLeading(30);
-			pop();
+	    	/*
+			utils/drawings.js/label_text
+			label_text(text, text_size, [pos_x , pos_y]);
+			*/
+			label_text("Fully Connected Layer",15,[(2*850+260)/2,130]);
+			label_text("Convolutional Layer",15,[(2*450+200)/2,130]);
+			label_text("Pooling Layer",15,[(2*720+60)/2,160]);
+			label_text("40 Neurons",15,[(2*this.L1_n[0][0])/2,820]);
+			label_text("40 Neurons",15,[(2*this.L2_n[0][0])/2,820]);
+			label_text("Before\nReLU",15,[(2*460+75)/2,820]);
+			label_text("After\nReLU",15,[(2*560+75)/2,820]);
+			label_text("Prediction",20,[1420,540]);
+			label_text("CNN on MNIST",18,[270, 180]);
 		}
-
         
     }
 
-    // Slice channel f from A, normalize it, and draw it on the given board
-	showMap(board, A, f, signed = false) {
-	    board.setMatrix(this.featureMap(A, f, signed));
-	    board.draw();
-	}
-
-    // ---------- feature map display ----------
-
-    // Pick one channel from [H][W][F] and scale it to 0..1 for the board
-    featureMap(A, f, signed = false) {
-	    const m = A.map(row => row.map(pix => pix[f]));
-
-	    if (signed) {
-	        let maxAbs = 0;
-	        for (const row of m) for (const v of row) maxAbs = Math.max(maxAbs, Math.abs(v));
-	        return maxAbs > 0
-	            ? m.map(row => row.map(v => 0.5 + v / (2 * maxAbs)))
-	            : m.map(row => row.map(() => 0.5));
-	    }
-
-	    let max = 0;
-	    for (const row of m) for (const v of row) max = Math.max(max, v);
-	    return max > 0 ? m.map(row => row.map(v => v / max)) : m;
-	}
-
-    // ---------- layers ----------
-
-    // VALID convolution, stride 1. x: [H][W], K: [kh][kw][1][F], b: [F]
-    conv2d(x, K, b) {
-        const k = K.toArray();
-        const bias = math.flatten(b).toArray();
-        const kh = k.length, kw = k[0].length, F = bias.length;
-        const H = x.length - kh + 1;
-        const W = x[0].length - kw + 1;
-
-        const out = [];
-        for (let i = 0; i < H; i++) {
-            const row = [];
-            for (let j = 0; j < W; j++) {
-                const pix = new Array(F);
-                for (let f = 0; f < F; f++) {
-                    let s = bias[f];
-                    for (let di = 0; di < kh; di++)
-                        for (let dj = 0; dj < kw; dj++)
-                            s += x[i + di][j + dj] * k[di][dj][0][f];
-                    pix[f] = s;
-                }
-                row.push(pix);
-            }
-            out.push(row);
-        }
-        return out;
-    }
-
-    maxPool(a, size = 2) {
-        const H = Math.floor(a.length / size);
-        const W = Math.floor(a[0].length / size);
-        const F = a[0][0].length;
-
-        const out = [];
-        for (let i = 0; i < H; i++) {
-            const row = [];
-            for (let j = 0; j < W; j++) {
-                const pix = new Array(F);
-                for (let f = 0; f < F; f++) {
-                    let m = -Infinity;
-                    for (let di = 0; di < size; di++)
-                        for (let dj = 0; dj < size; dj++)
-                            m = Math.max(m, a[i * size + di][j * size + dj][f]);
-                    pix[f] = m;
-                }
-                row.push(pix);
-            }
-            out.push(row);
-        }
-        return out; 
-    }
-
-    // [H][W][C] -> column vector (H*W*C, 1) in NHWC order
-    flatten(a) {
-        const flat = [];
-        for (const row of a)
-            for (const pix of row)
-                for (const v of pix) flat.push(v);
-        return math.reshape(math.matrix(flat), [flat.length, 1]);
-    }
-
-    softmax(z) {
-	    const maxZ = math.max(z);
-	    const expZ = math.map(math.subtract(z, maxZ),exp);
-	    const sumExp = math.sum(expZ);
-
-	    return math.divide(expZ, sumExp);
-	}
-
-    predict() {
-        const predictions = this.A4_data.map(row => row[0]);
-
-        const highestIndex = predictions.indexOf(Math.max(...predictions));
-        
-        return highestIndex;
-    }
 }

@@ -8,7 +8,7 @@ let default_font, arabic_font, farsi_font;
 
 let github_logo;
 let star_logo;
-let repo_stars = 137;
+let repo_stars = 140;
 
 let board1, board2, board3;
 
@@ -561,16 +561,3 @@ function detectDevice() {
 
     return device;
 }
-
-// Shadow Function
-
-function shadow(blur,shadow_color,x_offset,y_offset,show){
-  if(show){
-    drawingContext.shadowBlur = blur;
-    drawingContext.shadowColor = color(shadow_color);
-    drawingContext.shadowOffsetX = x_offset;
-    drawingContext.shadowOffsetY = y_offset;
-  }
-  
-}
-

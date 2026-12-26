@@ -37,32 +37,31 @@ class Model_1{
 
 		let boardMatrix_not_empty = !( arr.every(x => x === 0));
 
-		this.Z1 = math.add(
-		  math.multiply(this.L1, X1),
-		  this.b1
-		  );
-		this.A1 = math.map(this.Z1, x => Math.max(0, x));
+		/*
+		utils/math_functions.js
+
+		dense(weight_matrix, input_matrix, bias_matix); ---> W*X + b
+		relu(input_matrix);
+		argmax(input_vector);
+		*/
+
+		// 1st Hidden Layer
+		this.Z1 = dense(this.L1,X1,this.b1);
+		this.A1 = relu(this.Z1);
 		this.A1_data = this.A1.toArray();
 
-
-		this.Z2 = math.add(
-		  math.multiply(this.L2, this.A1),
-		  this.b2
-		  );
+		// 2nd Hidden Layer
+		this.Z2 = dense(this.L2,this.A1,this.b2);
+		this.A2 = relu(this.Z2);
 		this.Z2_data = this.Z2.toArray();
-		this.A2 = math.map(this.Z2, x => Math.max(0, x));
 		this.A2_data = this.A2.toArray();
 
-		this.Z3 = math.add(
-		  math.multiply(this.L3, this.A2),
-		  this.b3
-		  );
-
+		// Output
+		this.Z3 = dense(this.L3,this.A2,this.b3);
 		this.Z3_data = this.Z3.toArray();
 
-		this.predictions = this.Z3_data.map(row => row[0]);
 
-		this.highestIndex = this.predictions.indexOf(Math.max(...this.predictions));
+		this.highestIndex = argmax(this.Z3_data);
 
 
 		push();
@@ -196,41 +195,16 @@ class Model_1{
 
 	    	fill(config.labels.text_color);
 
-	    	push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Hidden Layers",(2*500+600)/2,120);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("1st Hidden Layer \n 20 Neurons",(2*560+100)/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("2nd Hidden Layer \n 20 Neurons",(2*930+100)/2,820);
-		    pop();
-
-		    push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Output Layer",1200,800);
-		    pop();
-
-		    push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Prediction",1420,540);
-		    pop();
-
-		    push();
-			textSize(18); textAlign(CENTER, CENTER); textLeading(30);
-			text("Basic ANN on MNIST", 270, 180);
-			textLeading(30);
-			pop();
+	    	/*
+			utils/drawings.js/label_text
+			label_text(text, text_size, [pos_x , pos_y]);
+			*/
+	    	label_text("Hidden Layers",20,[(2*500+600)/2,120]);
+	    	label_text("1st Hidden Layer \n 20 Neurons",15,[(2*560+100)/2,820]);
+	    	label_text("2nd Hidden Layer \n 20 Neurons",15,[(2*930+100)/2,820]);
+	    	label_text("Output Layer",20,[1200,800]);
+	    	label_text("Prediction",20,[1420,540]);
+	    	label_text("Basic ANN on MNIST",18,[270, 180]);
 	    }
 
 	}

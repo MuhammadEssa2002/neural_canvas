@@ -81,51 +81,44 @@ class Model_5{
 		let A4_arr = [];
 		let output_vec = [];
 
+		/*
+		utils/math_functions.js
+
+		dense(weight_matrix, input_matrix, bias_matix); ---> W*X + b
+		relu(input_matrix);
+		euclidean_distance(input_vector_1, input_vector_2);
+		*/
 		for(let i of [X1,X2]){
-			this.Z1 = math.add(
-			  math.multiply(this.L1, i),
-			  this.b1
-			  );
-			this.A1 = math.map(this.Z1, x => Math.max(0, x));
+			// 1st Hidden Layer
+			this.Z1 = dense(this.L1,i,this.b1);
+			this.A1 = relu(this.Z1);
 			this.A1_data = this.A1.toArray();
 			A1_arr.push(this.A1_data);
 
-
-			this.Z2 = math.add(
-			  math.multiply(this.L2, this.A1),
-			  this.b2
-			  );
+			// 2nd Hidden Layer
+			this.Z2 = dense(this.L2,this.A1,this.b2);
+			this.A2 = relu(this.Z2);
 			this.Z2_data = this.Z2.toArray();
-			this.A2 = math.map(this.Z2, x => Math.max(0, x));
 			this.A2_data = this.A2.toArray();
 			A2_arr.push(this.A2_data);
 
-			this.Z3 = math.add(
-			  math.multiply(this.L3, this.A2),
-			  this.b3
-			  );
-
+			// 3rd Hidden Layer
+			this.Z3 = dense(this.L3,this.A2,this.b3);
+			this.A3 = relu(this.Z3);
 			this.Z3_data = this.Z3.toArray();
-
-			this.A3 = math.map(this.Z3, x => Math.max(0, x));
 			this.A3_data = this.A3.toArray();
 			A3_arr.push(this.A3_data);
 
-			this.Z4 = math.add(
-			  math.multiply(this.L4, this.A3),
-			  this.b4
-			  );
+			// Output
+			this.Z4 = dense(this.L4,this.A3,this.b4);
 			output_vec.push(this.Z4);
 
-			this.Z4_data = this.Z4.toArray();
-
-			this.A4 = this.Z4;
-			this.A4_data = this.A4.toArray();
+			this.A4_data = this.Z4.toArray();
 			A4_arr.push(this.A4_data);
 			}
 
-		const diff = math.subtract(output_vec[0], output_vec[1]);
-		this.dis = math.norm(math.flatten(diff));
+		// Distance between vector_1 and vector_2
+		this.dis = euclidean_distance(output_vec[0],output_vec[1]);
 
 		push();
 		noFill();
@@ -405,47 +398,17 @@ class Model_5{
 
 			fill(config.labels.text_color);
 
-			push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Hidden Layers",(2*400+690)/2,120);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("1st Hidden Layer \n 40 Neurons",(2*this.L1_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("2nd Hidden Layer \n 40 Neurons",(2*this.L2_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("3rd Hidden Layer \n 40 Neurons",(2*this.L3_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(13);
-			textAlign(CENTER, CENTER);
-			text("Embedding of the 1st input. \n 32-Dimensional",(2*this.L4_n[0][0])/2,420);
-		    pop();
-
-		    push();
-		    textSize(13);
-			textAlign(CENTER, CENTER);
-			text("Embedding of the 2nd input. \n 32-Dimensional",(2*this.L4_n[0][0])/2,820);
-		    pop();
-
-		    push();
-			textSize(18); textAlign(CENTER, CENTER); textLeading(30);
-			text("Siamese Network", 230, 850);
-			textLeading(30);
-			pop();
+			/*
+			utils/drawings.js/label_text
+			label_text(text, text_size, [pos_x , pos_y]);
+			*/
+			label_text("Hidden Layers",20,[(2*480+690)/2,120]);
+			label_text("1st Hidden Layer \n 40 Neurons",15,[(2*this.L1_n[0][0])/2,820]);
+			label_text("2nd Hidden Layer \n 40 Neurons",15,[(2*this.L2_n[0][0])/2,820]);
+			label_text("3rd Hidden Layer \n 40 Neurons",15,[(2*this.L3_n[0][0])/2,820]);
+			label_text("Embedding of the 1st input. \n 32-Dimensional",13,[(2*this.L4_n[0][0])/2,420]);
+			label_text("Embedding of the 2nd input. \n 32-Dimensional",13,[(2*this.L4_n[0][0])/2,820]);
+			label_text("Siamese Network",18,[230, 850]);
 		}
 
 	}

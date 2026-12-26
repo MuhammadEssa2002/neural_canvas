@@ -473,3 +473,26 @@ class MatrixBoard {
     return this.cellPositions.map((cell) => ({ ...cell }));
   }
 }
+
+// Slice channel f from A, normalize it, and draw it on the given board
+function show_map(board, A, f, signed = false) {
+    board.setMatrix(feature_map(A, f, signed));
+    board.draw();
+}
+
+// Pick one channel from [H][W][F] and scale it to 0..1 for the board
+function feature_map(A, f, signed = false) {
+    const m = A.map(row => row.map(pix => pix[f]));
+
+    if (signed) {
+        let maxAbs = 0;
+        for (const row of m) for (const v of row) maxAbs = Math.max(maxAbs, Math.abs(v));
+        return maxAbs > 0
+            ? m.map(row => row.map(v => 0.5 + v / (2 * maxAbs)))
+            : m.map(row => row.map(() => 0.5));
+    }
+
+    let max = 0;
+    for (const row of m) for (const v of row) max = Math.max(max, v);
+    return max > 0 ? m.map(row => row.map(v => v / max)) : m;
+}

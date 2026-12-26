@@ -64,3 +64,23 @@ function neurons(pos_array,
 	}
 	pop();
 }
+
+function label_text(tex,text_size,pos){
+	push();
+	textSize(text_size);
+	textAlign(CENTER, CENTER);
+	text(tex,pos[0],pos[1]);
+	pop();
+}
+
+// Shadow Function
+
+function shadow(blur,shadow_color,x_offset,y_offset,show){
+  if(show){
+    drawingContext.shadowBlur = blur;
+    drawingContext.shadowColor = color(shadow_color);
+    drawingContext.shadowOffsetX = x_offset;
+    drawingContext.shadowOffsetY = y_offset;
+  }
+  
+}

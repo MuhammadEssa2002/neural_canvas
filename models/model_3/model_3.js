@@ -40,45 +40,39 @@ class Model_3{
 
 		let boardMatrix_not_empty = !( arr.every(x => x === 0));
 
-		this.Z1 = math.add(
-		  math.multiply(this.L1, X1),
-		  this.b1
-		  );
-		this.A1 = math.map(this.Z1, x => Math.max(0, x));
+		/*
+		utils/math_functions.js
+
+		dense(weight_matrix, input_matrix, bias_matix); ---> W*X + b
+		relu(input_matrix);
+		softmax(input_matrix);
+		argmax(input_vector);
+		*/
+
+		// 1st Hidden Layer
+		this.Z1 = dense(this.L1,X1,this.b1);
+		this.A1 = relu(this.Z1);
 		this.A1_data = this.A1.toArray();
 
-
-		this.Z2 = math.add(
-		  math.multiply(this.L2, this.A1),
-		  this.b2
-		  );
+		// 2nd Hidden Layer
+		this.Z2 = dense(this.L2,this.A1,this.b2);
+		this.A2 = relu(this.Z2);
 		this.Z2_data = this.Z2.toArray();
-		this.A2 = math.map(this.Z2, x => Math.max(0, x));
 		this.A2_data = this.A2.toArray();
 
-		this.Z3 = math.add(
-		  math.multiply(this.L3, this.A2),
-		  this.b3
-		  );
-
+		// 3rd Hidden Layer
+		this.Z3 = dense(this.L3,this.A2,this.b3);
+		this.A3 = relu(this.Z3);
 		this.Z3_data = this.Z3.toArray();
-
-		this.A3 = math.map(this.Z3, x => Math.max(0, x));
 		this.A3_data = this.A3.toArray();
 
-		this.Z4 = math.add(
-		  math.multiply(this.L4, this.A3),
-		  this.b4
-		  );
-
+		// Output
+		this.Z4 = dense(this.L4,this.A3,this.b4);
+		this.A4 = softmax(this.Z4);
 		this.Z4_data = this.Z4.toArray();
-
-		this.A4 = this.softmax(this.Z4);
 		this.A4_data = this.A4.toArray();
 
-		this.predictions = this.Z4_data.map(row => row[0]);
-
-		this.highestIndex = this.predictions.indexOf(Math.max(...this.predictions));
+		this.highestIndex = argmax(this.Z4_data);
 
 
 		push();
@@ -247,57 +241,19 @@ class Model_3{
 
 		    fill(config.labels.text_color);
 
-	    	push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Hidden Layers",(2*480+690)/2,120);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("1st Hidden Layer \n 20 Neurons",(2*540+70)/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("2nd Hidden Layer \n 20 Neurons",(2*800+70)/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("3rd Hidden Layer \n 15 Neurons",(2*1055+70)/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("Output Layer",1290,670);
-		    pop();
-
-		    push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Prediction",1420,540);
-		    pop();
-
-		    push();
-			textSize(18); textAlign(CENTER, CENTER); textLeading(30);
-			text("Basic ANN on Arabic Digits", 270, 180);
-			textLeading(30);
-			pop();
+		    /*
+			utils/drawings.js/label_text
+			label_text(text, text_size, [pos_x , pos_y]);
+			*/
+			label_text("Hidden Layers",20,[(2*480+690)/2,120]);
+			label_text("1st Hidden Layer \n 20 Neurons",15,[(2*540+70)/2,820]);
+			label_text("2nd Hidden Layer \n 20 Neurons",15,[(2*800+70)/2,820]);
+			label_text("3rd Hidden Layer \n 15 Neurons",15,[(2*1055+70)/2,820]);
+			label_text("Output Layer",15,[1290,670]);
+			label_text("Prediction",20,[1420,540]);
+			label_text("Basic ANN on Arabic Digits",18,[270, 180]);
 	    }
 
-	}
-
-	softmax(z) {
-	    const maxZ = math.max(z);
-	    const expZ = math.map(math.subtract(z, maxZ),exp);
-	    const sumExp = math.sum(expZ);
-
-	    return math.divide(expZ, sumExp);
 	}
 
 	toArabicDigit(number) {

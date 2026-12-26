@@ -80,46 +80,52 @@ class Model_7 {
             ? math.reshape(math.flatten(X1), [28, 28]).toArray()
             : math.reshape(math.flatten(X1), [28, 28]);
 
-        // Conv block: (28,28) -> (26,26,8) -> (13,13,8) 
-        this.conv1 = this.conv2d(x, this.K1, this.c1);
-        this.convrelu1 = math.map(this.conv1, x => Math.max(0, x));
-        this.pool1 = this.maxPool(this.convrelu1);
+        /*
+		utils/math_functions.js
 
-        this.conv2 = this.conv2d(this.pool1, this.K2, this.c2);
-        this.convrelu2 = math.map(this.conv2, x => Math.max(0, x));
-        this.A1 = this.maxPool(this.convrelu2);
+		dense(weight_matrix, input_matrix, bias_matix); ---> W*X + b
+		relu(input_matrix);
+		conv_2d(image_matrix, kernals_matrix, bias_matrix); image:[H][W][Ch];  kernal:[kh][kw][Ch_in][Filters];  bias: [Filters]
+		max_pool(feature_maps, size=2); feature_maps:[H][W][Ch];  size=2:window size 2x2
+		flatten(image_matrix); [H][W][Ch] -> column vector (H*W*C, 1) in NHWC order
+		softmax(input_matrix);
+		argmax(input_vector);
+		*/
 
-        // Dense block
-        const a1 = this.flatten(this.A1);
+        // 1st Conv Layer
+        this.conv1 = conv_2d(x, this.K1, this.c1);
+        this.convrelu1 = relu(this.conv1);
+        // Max Pooling
+        this.pool1 = max_pool(this.convrelu1);
 
-        this.Z2 = math.add(
-		  math.multiply(this.L2, a1),
-		  this.b2
-		  );
+        // 2nd Conv Layer
+        this.conv2 = conv_2d(this.pool1, this.K2, this.c2);
+        this.convrelu2 = relu(this.conv2);
+        //Max Pooling
+        this.A1 = max_pool(this.convrelu2);
 
-        this.A2 = math.map(this.Z2, x => Math.max(0, x));
+        // Fully connected Layers
+        const a1 = flatten(this.A1);
+
+        // 1st Dense Layer
+        this.Z2 = dense(this.L2, a1,this.b2);
+        this.A2 = relu(this.Z2);
         this.A2_data = this.A2.toArray();
 
-        this.Z3 = this.Z3 = math.add(
-		  math.multiply(this.L3, this.A2),
-		  this.b3
-		  );
-
-        this.A3 = math.map(this.Z3, x => Math.max(0, x));
+        // 2nd Dense Layer
+        this.Z3 = dense(this.L3, this.A2,this.b3);
+        this.A3 = relu(this.Z3);
         this.A3_data = this.A3.toArray();
 
-        this.Z4 = math.add(
-		  math.multiply(this.L4, this.A3),
-		  this.b4
-		  );
-
-        this.A4 = this.softmax(this.Z4);
+        // Output Layer
+        this.Z4 = dense(this.L4, this.A3,this.b4);
+        this.A4 = softmax(this.Z4);
         this.A4_data = this.A4.toArray();
 
-
+        this.highestIndex = argmax(this.A4_data);
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         const rawX = this.raw ? math.reshape(this.raw, [28, 28]) : x;
         const empty = rawX.every(row => row.every(v => v === 0));
-        ///////////////////////////////////////////////////////////////////////////////////////////////
 		if (empty) {
 		    for (let i = 0; i < 16; i++) {
 		        for (const board of [this.featureBoards[i]]) {
@@ -134,20 +140,30 @@ class Model_7 {
 		        }
 		    }
 		} else {
-		    const rawconv1 = this.conv2d(rawX, this.K1, this.c1);                // before ReLU
-		    const rawconvrelu1 = math.map(rawconv1, x => Math.max(0, x));               // after ReLU
-		    const rawpool1 = this.maxPool(rawconvrelu1);
+		    const rawconv1 = conv_2d(rawX, this.K1, this.c1);
+		    const rawconvrelu1 = relu(rawconv1);
+		    const rawpool1 = max_pool(rawconvrelu1);
 
-		    const rawconv2 = this.conv2d(rawpool1, this.K2, this.c2);                // before ReLU
-		    const rawconvrelu2 = math.map(rawconv2, x => Math.max(0, x));               // after ReLU
-		    const rawpool2 = this.maxPool(rawconvrelu2);
+		    const rawconv2 = conv_2d(rawpool1, this.K2, this.c2);
+		    const rawconvrelu2 = relu(rawconv2);
+		    const rawpool2 = max_pool(rawconvrelu2);
 
 		    for (let i = 0; i < 16; i++) {
-		        this.showMap(this.featureBoards[i], rawconvrelu1, i);
+		    	/*
+		    	drawingboard/drawingboard.js
+
+		    	show_map(board, feature_maps, feature_map_index, signed); feature_map_index:Index of the feature map to display;  signed:Whether to use signed-value normalization
+		    	*/
+		        show_map(this.featureBoards[i], rawconvrelu1, i);
 		    }
 
 		    for (let i = 0; i < 32; i++) {
-		        this.showMap(this.featureBoards2[i],rawconvrelu2, i);
+		    	/*
+		    	drawingboard/drawingboard.js
+
+		    	show_map(board, feature_maps, feature_map_index, signed); feature_map_index:Index of the feature map to display;  signed:Whether to use signed-value normalization
+		    	*/
+		        show_map(this.featureBoards2[i],rawconvrelu2, i);
 		    }
 		}
 		////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -280,7 +296,7 @@ class Model_7 {
 		    textSize(50);
   			noStroke();
 		    textAlign(CENTER, CENTER);
-		    text(this.labels[this.predict()],1370,430);
+		    text(this.labels[this.highestIndex],1370,430);
 		}
 	    pop();
 
@@ -288,169 +304,19 @@ class Model_7 {
 
 	    	fill(config.labels.text_color);
 
-			push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("Fully Connected Layer",(2*850+260)/2,130);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("1st Convolutional Layer",(2*450+150)/2,130);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("16 Filters",(2*450+150)/2,830);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("2nd Convolutional Layer",(2*650+150)/2,130);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("32 Filters",(2*650+150)/2,830);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("60 Neurons",(2*this.L1_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(15);
-			textAlign(CENTER, CENTER);
-			text("40 Neurons",(2*this.L2_n[0][0])/2,820);
-		    pop();
-
-		    push();
-		    textSize(20);
-			textAlign(CENTER, CENTER);
-			text("Prediction",(2*1370)/2,500);
-		    pop();
-
-			push();
-			textSize(18); textAlign(CENTER, CENTER); textLeading(30);
-			text("Quick Draw!\n20 classes classification\nSee Classes name in Model Information", 270, 180);
-			textLeading(30);
-			pop();
-		}
-
-        
-    }
-
-    // Slice channel f from A, normalize it, and draw it on the given board
-	showMap(board, A, f, signed = false) {
-	    board.setMatrix(this.featureMap(A, f, signed));
-	    board.draw();
-	}
-
-    // ---------- feature map display ----------
-
-    // Pick one channel from [H][W][F] and scale it to 0..1 for the board
-    featureMap(A, f, signed = false) {
-	    const m = A.map(row => row.map(pix => pix[f]));
-
-	    if (signed) {
-	        let maxAbs = 0;
-	        for (const row of m) for (const v of row) maxAbs = Math.max(maxAbs, Math.abs(v));
-	        return maxAbs > 0
-	            ? m.map(row => row.map(v => 0.5 + v / (2 * maxAbs)))
-	            : m.map(row => row.map(() => 0.5));
-	    }
-
-	    let max = 0;
-	    for (const row of m) for (const v of row) max = Math.max(max, v);
-	    return max > 0 ? m.map(row => row.map(v => v / max)) : m;
-	}
-
-    // ---------- layers ----------
-
-    // VALID convolution, stride 1.
-    // x: [H][W] (1 channel) or [H][W][Cin];  K: [kh][kw][Cin][F];  b: [F]
-    conv2d(x, K, b) {
-        const k = K.toArray();
-        const bias = math.flatten(b).toArray();
-        const kh = k.length, kw = k[0].length, Cin = k[0][0].length, F = bias.length;
-        const multi = Array.isArray(x[0][0]);      // true when x is [H][W][C]
-        const H = x.length - kh + 1;
-        const W = x[0].length - kw + 1;
-
-        const out = [];
-        for (let i = 0; i < H; i++) {
-            const row = [];
-            for (let j = 0; j < W; j++) {
-                const pix = new Array(F);
-                for (let f = 0; f < F; f++) {
-                    let s = bias[f];
-                    for (let di = 0; di < kh; di++)
-                        for (let dj = 0; dj < kw; dj++)
-                            for (let c = 0; c < Cin; c++) {
-                                const v = multi ? x[i + di][j + dj][c] : x[i + di][j + dj];
-                                s += v * k[di][dj][c][f];
-                            }
-                    pix[f] = s;
-                }
-                row.push(pix);
-            }
-            out.push(row);
-        }
-        return out;
-    }
-
-    maxPool(a, size = 2) {
-        const H = Math.floor(a.length / size);
-        const W = Math.floor(a[0].length / size);
-        const F = a[0][0].length;
-
-        const out = [];
-        for (let i = 0; i < H; i++) {
-            const row = [];
-            for (let j = 0; j < W; j++) {
-                const pix = new Array(F);
-                for (let f = 0; f < F; f++) {
-                    let m = -Infinity;
-                    for (let di = 0; di < size; di++)
-                        for (let dj = 0; dj < size; dj++)
-                            m = Math.max(m, a[i * size + di][j * size + dj][f]);
-                    pix[f] = m;
-                }
-                row.push(pix);
-            }
-            out.push(row);
-        }
-        return out; 
-    }
-
-    // [H][W][C] -> column vector (H*W*C, 1) in NHWC order
-    flatten(a) {
-        const flat = [];
-        for (const row of a)
-            for (const pix of row)
-                for (const v of pix) flat.push(v);
-        return math.reshape(math.matrix(flat), [flat.length, 1]);
-    }
-
-    softmax(z) {
-	    const maxZ = math.max(z);
-	    const expZ = math.map(math.subtract(z, maxZ),exp);
-	    const sumExp = math.sum(expZ);
-
-	    return math.divide(expZ, sumExp);
-	}
-
-    predict() {
-        const predictions = this.A4_data.map(row => row[0]);
-
-        const highestIndex = predictions.indexOf(Math.max(...predictions));
-        
-        return highestIndex;
+	    	/*
+			utils/drawings.js/label_text
+			label_text(text, text_size, [pos_x , pos_y]);
+			*/
+			label_text("Fully Connected Layer",15,[(2*850+260)/2,130]);
+			label_text("1st Convolutional Layer",15,[(2*450+150)/2,130]);
+			label_text("16 Filters",15,[(2*450+150)/2,830]);
+			label_text("2nd Convolutional Layer",15,[(2*650+150)/2,130]);
+			label_text("32 Filters",15,[(2*650+150)/2,830]);
+			label_text("60 Neurons",15,[(2*this.L1_n[0][0])/2,820]);
+			label_text("40 Neurons",15,[(2*this.L2_n[0][0])/2,820]);
+			label_text("Prediction",20,[(2*1370)/2,500]);
+			label_text("Quick Draw!\n20 classes classification\nSee Classes name in Model Information",18,[270, 180]);
+		}   
     }
 }
