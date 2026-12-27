@@ -8,8 +8,6 @@ class Model_7 {
         this.Z3 = null;
         this.A3 = null;
         this.Z4 = null;
-        this.raw = null;
-        this.probs = null;
 
         this.labels = ["apple","eye","cell phone","hat","face","moon","sun","cup","ice cream","pencil","ear","book","lollipop","leaf","t-shirt","car","palm tree","tree","line","mountain"];
 
@@ -31,6 +29,11 @@ class Model_7 {
         this.L1_n = [];
 		this.L2_n = [];
 		this.L3_n = [];
+
+		this.board = new DrawingBoard({ x: board_config.single_board.board_1.x,
+										y: board_config.single_board.board_1.y,
+										size: board_config.single_board.board_1.size,
+										brush: board_config.single_board.board_1.brush});
 
 		this.dot_pos = 6;
 		this.dot_num = 3;
@@ -74,11 +77,11 @@ class Model_7 {
 
     }
 
-    draw(X1, cell_pos, show_shadow, show_lines, show_labels) {
+    draw(show_shadow, show_lines, show_labels) {
 
-        const x = math.reshape(math.flatten(X1), [28, 28]).toArray
-            ? math.reshape(math.flatten(X1), [28, 28]).toArray()
-            : math.reshape(math.flatten(X1), [28, 28]);
+        const x = math.reshape(math.flatten(this.board.getInputVector()), [28, 28]).toArray
+            ? math.reshape(math.flatten(this.board.getInputVector()), [28, 28]).toArray()
+            : math.reshape(math.flatten(this.board.getInputVector()), [28, 28]);
 
         /*
 		utils/math_functions.js
@@ -124,7 +127,7 @@ class Model_7 {
 
         this.highestIndex = argmax(this.A4_data);
         ///////////////////////////////////////////////////////////////////////////////////////////////
-        const rawX = this.raw ? math.reshape(this.raw, [28, 28]) : x;
+        const rawX = this.board.getRawArray() ? math.reshape(this.board.getRawArray(), [28, 28]) : x;
         const empty = rawX.every(row => row.every(v => v === 0));
 		if (empty) {
 		    for (let i = 0; i < 16; i++) {
@@ -317,6 +320,8 @@ class Model_7 {
 			label_text("40 Neurons",15,[(2*this.L2_n[0][0])/2,820]);
 			label_text("Prediction",20,[(2*1370)/2,500]);
 			label_text("Quick Draw!\n20 classes classification\nSee Classes name in Model Information",18,[270, 180]);
-		}   
+		}
+
+		this.board.draw();   
     }
 }

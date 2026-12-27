@@ -29,6 +29,18 @@ class Model_5{
 		this.col2 = color(config.distance_meter.color_2);
 		this.col3 = color(config.distance_meter.color_3);
 		this.output = []
+
+		this.board_1 = new DrawingBoard({ x: board_config.double_board.board_1.x,
+										  y: board_config.double_board.board_1.y,
+										  size: board_config.double_board.board_1.size,
+										  brush: board_config.double_board.board_1.brush,
+										  radius: board_config.double_board.board_1.radius});
+
+		this.board_2 = new DrawingBoard({ x: board_config.double_board.board_2.x,
+										  y: board_config.double_board.board_2.y,
+										  size: board_config.double_board.board_2.size,
+										  brush: board_config.double_board.board_2.brush,
+										  radius: board_config.double_board.board_2.radius});
 		
 		this.dot_pos = 6;
 		this.dot_num = 3;
@@ -67,10 +79,10 @@ class Model_5{
 	    }
 	}
 
-	draw(X1,X2,cell_pos_1,cell_pos_2,show_shadow,show_lines,show_labels){
+	draw(show_shadow,show_lines,show_labels){
 
-		let arr1 = math.flatten(X1).toArray();
-		let arr2 = math.flatten(X2).toArray();
+		let arr1 = math.flatten(this.board_1.getInputVector()).toArray();
+		let arr2 = math.flatten(this.board_2.getInputVector()).toArray();
 
 		let boardMatrix_not_empty = !(( arr1.every(x => x === 0)) || ( arr2.every(x => x === 0)));
 		let boardsMatrix_not_empty = !(( arr1.every(x => x === 0)) && ( arr2.every(x => x === 0)));
@@ -88,7 +100,7 @@ class Model_5{
 		relu(input_matrix);
 		euclidean_distance(input_vector_1, input_vector_2);
 		*/
-		for(let i of [X1,X2]){
+		for(let i of [this.board_1.getInputVector(),this.board_2.getInputVector()]){
 			// 1st Hidden Layer
 			this.Z1 = dense(this.L1,i,this.b1);
 			this.A1 = relu(this.Z1);
@@ -410,6 +422,9 @@ class Model_5{
 			label_text("Embedding of the 2nd input. \n 32-Dimensional",13,[(2*this.L4_n[0][0])/2,820]);
 			label_text("Siamese Network",18,[230, 850]);
 		}
+
+		this.board_1.draw();
+		this.board_2.draw();
 
 	}
 

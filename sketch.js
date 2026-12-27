@@ -10,7 +10,7 @@ let github_logo;
 let star_logo;
 let repo_stars = 140;
 
-let board1, board2, board3;
+let board_config
 
 let device;
 
@@ -71,6 +71,7 @@ function preload() {
   model7 = loadJSON("models/model_7/mnist_model_7.json");
 
   config = loadJSON("themes/theme_0.json");
+  board_config = loadJSON("drawingboard/board_config.json")
 
   for(let i=0;i<7;i++){
     theme.push(loadJSON(`themes/theme_${i}.json`));
@@ -143,9 +144,6 @@ function setup() {
   // other options (rows, cols, cellSize, brushSize, colors...) use class defaults
   let bSz = 2;
   let bSp = 2;
-  board1 = new DrawingBoard({ x: 100, y: 240, size: 330, brush: 15});
-  board2 = new DrawingBoard({ x: 100, y: 100 });
-  board3 = new DrawingBoard({ x: 100, y: 550 });
 
   bg_img = [img_1, img_2, img_3, img_4, img_5, "#222222", 0];
   mods = [new Model_1(model1), new Model_2(model2), new Model_3(model3), new Model_4(model4), new Model_5(model5),new Model_6(model6),new Model_7(model7)];
@@ -184,7 +182,7 @@ function setup() {
   githubButton = createDesignButton('GitHub Repo', {x: 900 + 40, y: 10, w: 200, h: 30, f:15}, gitHubReop);
   
 
-  clear = createDesignButton('Clear Board', CLEAR_BTN, clearAllBoards);
+  clear = createDesignButton('Clear Board', CLEAR_BTN, clearBoard);
   clearBoardButton = clear.el;
   info = createDesignButton('Model Information', INFO_BTN, showInfoWindo);
   infoButton = info.el;
@@ -294,9 +292,7 @@ function draw() {
       modelSelect.rect.y = 500;
       positionUI();
     }
-    mods[active].draw(board2.getInputVector(), board3.getInputVector(), board2.getCellPositions(), board3.getCellPositions(), show_shadow, show_lines,show_labels);
-    board2.draw();
-    board3.draw();
+    mods[active].draw(show_shadow, show_lines,show_labels);
     model4deactivted = false;
     model4activted = true;
   } else {
@@ -312,10 +308,8 @@ function draw() {
       positionUI();
     }
 
-    if (active === 5) mods[5].raw = board1.getRawArray();
-    if (active === 6) mods[6].raw = board1.getRawArray();
-    mods[active].draw(board1.getInputVector(), board1.getCellPositions(), show_shadow, show_lines, show_labels);
-    board1.draw();
+    mods[active].draw(show_shadow, show_lines, show_labels);
+    // board1.draw();
     model4deactivted = true;
     model4activted = false;
   }
@@ -381,7 +375,7 @@ function draw() {
 
 // ---------- shared pointer logic (design coordinates) ----------
 function activeBoards() {
-  return active === 4 ? [board2, board3] : [board1];
+  return active === 4 ? [mods[active].board_1, mods[active].board_2] : [mods[active].board];
 }
 
 function pointerDown(x, y) {
@@ -442,10 +436,13 @@ function touchEnded(event) {
   return false;
 }
 
-function clearAllBoards() {
-    board1.clear();
-    board2.clear();
-    board3.clear();
+function clearBoard() {
+    if(active != 4){
+      mods[active].board.clear();
+    }else if(active == 4){
+      mods[active].board_1.clear();
+      mods[active].board_2.clear();
+    }
 }
 
 function loadButtonFont() {
@@ -525,7 +522,7 @@ function gitHubReop(){
 function keyPressed() {
   const k = key.toLowerCase();
   if (k === "c") {
-    clearAllBoards();
+    clearBoard();
   }
   if (k === "s") showShadow();
   if (k === "l") showConnections();

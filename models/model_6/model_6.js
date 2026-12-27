@@ -8,8 +8,6 @@ class Model_6 {
         this.Z3 = null;
         this.A3 = null;
         this.Z4 = null;
-        this.raw = null;
-        this.probs = null;
 
         this.K1 = math.matrix(para.K1);
         this.b1 = math.matrix(para.b1);
@@ -28,6 +26,11 @@ class Model_6 {
 		this.L3_n = [];
 		this.ang = 120;
 		this.r = 20;
+
+		this.board = new DrawingBoard({ x: board_config.single_board.board_1.x,
+										y: board_config.single_board.board_1.y,
+										size: board_config.single_board.board_1.size,
+										brush: board_config.single_board.board_1.brush});
 
 		this.dot_pos = 6;
 		this.dot_num = 3;
@@ -61,10 +64,10 @@ class Model_6 {
 		}
     }
 
-    draw(X1, cell_pos, show_shadow, show_lines, show_labels) {
-        const x = math.reshape(math.flatten(X1), [28, 28]).toArray
-            ? math.reshape(math.flatten(X1), [28, 28]).toArray()
-            : math.reshape(math.flatten(X1), [28, 28]);
+    draw(show_shadow, show_lines, show_labels) {
+        const x = math.reshape(math.flatten(this.board.getInputVector()), [28, 28]).toArray
+            ? math.reshape(math.flatten(this.board.getInputVector()), [28, 28]).toArray()
+            : math.reshape(math.flatten(this.board.getInputVector()), [28, 28]);
 
         /*
 		utils/math_functions.js
@@ -105,7 +108,7 @@ class Model_6 {
 
         this.highestIndex = argmax(this.A4_data);
         ///////////////////////////////////////////////////////////////////////////////////////////////
-        const rawX = this.raw ? math.reshape(this.raw, [28, 28]) : x;
+        const rawX = this.board.getRawArray() ? math.reshape(this.board.getRawArray(), [28, 28]) : x;
 		const empty = rawX.every(row => row.every(v => v === 0));
 		if (empty) {
 		    for (let i = 0; i < 8; i++) {
@@ -281,6 +284,8 @@ class Model_6 {
 			label_text("Prediction",20,[1420,540]);
 			label_text("CNN on MNIST",18,[270, 180]);
 		}
+
+		this.board.draw();
         
     }
 

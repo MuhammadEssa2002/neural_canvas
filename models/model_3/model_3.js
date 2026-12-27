@@ -23,6 +23,11 @@ class Model_3{
 		this.L3_n = [];
 		this.L4_n = [];
 
+		this.board = new DrawingBoard({ x: board_config.single_board.board_1.x,
+										y: board_config.single_board.board_1.y,
+										size: board_config.single_board.board_1.size,
+										brush: board_config.single_board.board_1.brush});
+
 		this.dot_pos = 6;
 		this.dot_num = 3;
 
@@ -34,9 +39,9 @@ class Model_3{
 
 	}
 
-	draw(X1,cell_pos,show_shadow,show_lines,show_labels){
+	draw(show_shadow,show_lines,show_labels){
 
-		let arr = math.flatten(X1).toArray();
+		let arr = math.flatten(this.board.getInputVector()).toArray();
 
 		let boardMatrix_not_empty = !( arr.every(x => x === 0));
 
@@ -50,7 +55,7 @@ class Model_3{
 		*/
 
 		// 1st Hidden Layer
-		this.Z1 = dense(this.L1,X1,this.b1);
+		this.Z1 = dense(this.L1,this.board.getInputVector(),this.b1);
 		this.A1 = relu(this.Z1);
 		this.A1_data = this.A1.toArray();
 
@@ -253,6 +258,8 @@ class Model_3{
 			label_text("Prediction",20,[1420,540]);
 			label_text("Basic ANN on Arabic Digits",18,[270, 180]);
 	    }
+
+	    this.board.draw();
 
 	}
 

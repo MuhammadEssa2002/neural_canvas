@@ -1,0 +1,26 @@
+{
+	"single_board":{
+		"board_1":{
+			"x":100,
+			"y":240,
+			"size":330,
+			"brush":15
+		}
+	},
+	"double_board":{
+		"board_1":{
+			"x":100,
+			"y":100,
+			"size":280,
+			"brush":20,
+			"radius":20
+		},
+		"board_2":{
+			"x":100,
+			"y":550,
+			"size":280,
+			"brush":20,
+			"radius":20
+		}
+	}
+}
