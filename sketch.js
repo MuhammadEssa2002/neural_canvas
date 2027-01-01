@@ -1,4 +1,4 @@
-let model1, model2, model3, model4, model5, model6,model7;
+let model1, model2, model3, model4, model5, model6,model7,model8_1,model8_2;
 let model_details;
 let mods, active = 0;
 let bg_img, bg_img_index = 0;
@@ -69,6 +69,8 @@ function preload() {
   model5 = loadJSON("models/model_5/mnist_model_5.json");
   model6 = loadJSON("models/model_6/mnist_model_6.json");
   model7 = loadJSON("models/model_7/mnist_model_7.json");
+  model8_1 = loadJSON("models/model_8/mnist_model_8_1.json");
+  model8_2 = loadJSON("models/model_8/mnist_model_8_2.json");
 
   config = loadJSON("themes/theme_0.json");
   board_config = loadJSON("drawingboard/board_config.json")
@@ -87,7 +89,7 @@ function preload() {
   img_4 = loadImage('assets/wallpapers/img_4.jpg');
   img_5 = loadImage('assets/wallpapers/img_5.jpg');
 
-  for(let i=0;i<7;i++){
+  for(let i=0;i<8;i++){
     let exp_img = loadImage(`assets/examples/example_${i+1}.png`);
     examples.push(exp_img);
   }
@@ -146,7 +148,7 @@ function setup() {
   let bSp = 2;
 
   bg_img = [img_1, img_2, img_3, img_4, img_5, "#222222", 0];
-  mods = [new Model_1(model1), new Model_2(model2), new Model_3(model3), new Model_4(model4), new Model_5(model5),new Model_6(model6),new Model_7(model7)];
+  mods = [new Model_1(model1), new Model_2(model2), new Model_3(model3), new Model_4(model4), new Model_5(model5),new Model_6(model6),new Model_7(model7),new Model_8(model8_1,model8_2)];
 
   // defined in your index.html; guarded so a missing function doesn't crash setup()
   if (typeof hideLoadingScreen === "function") hideLoadingScreen();
@@ -180,6 +182,21 @@ function setup() {
   }
 
   githubButton = createDesignButton('GitHub Repo', {x: 900 + 40, y: 10, w: 200, h: 30, f:15}, gitHubReop);
+
+  model_8_conv_1_button = createDesignButton('1st Conv Layer', {x: 500, y: 200, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(0,0));
+  model_8_conv_1_1_button = createDesignButton('2nd Conv Layer', {x: 670, y: 200, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(0,1));
+  model_8_dense_1_button = createDesignButton('Dense Layer', {x: 850, y: 200, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(0,2));
+  
+  model_8_conv_2_button = createDesignButton('1st Conv Layer', {x: 500, y: 420, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(1,0));
+  model_8_conv_2_1_button = createDesignButton('2nd Conv Layer', {x: 630, y: 540, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(1,1));
+  model_8_dense_2_button = createDesignButton('Dense Layer', {x: 800, y: 540, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(1,2));
+  
+  model_8_conv_3_button = createDesignButton('1st Conv Layer', {x: 500, y: 700, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(2,0));
+  model_8_conv_3_1_button = createDesignButton('2nd Conv Layer', {x: 670, y: 700, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(2,1));
+  model_8_dense_3_button = createDesignButton('Dense Layer', {x: 850, y: 700, w: 100, h: 100, f:20}, () => model_8_conv_1_activate(2,2));
+  
+  model_8_conv_close_button = createDesignButton('Close', {x: 570, y: 830, w: 150, h: 40, f:20}, model_8_conv_1_inactivate);
+  model_8_conv_close_button.el.style('display','none');
   
 
   clear = createDesignButton('Clear Board', CLEAR_BTN, clearBoard);
@@ -192,7 +209,7 @@ function setup() {
   infoCloseButton.style('display','none');
 
   modelSelect = createDesignSelect(
-  [1, 2, 3, 4, 5, 6, 7].map(n => ({ label: 'Model ' + n, value: n - 1 })),
+  [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ label: 'Model ' + n, value: n - 1 })),
   { x: 115, y: 700, w: 300, h: 40, f:20 },
   v => { active = int(v); }
   );
@@ -252,67 +269,53 @@ function draw() {
   }
   pop();
 
-  push();
-  rectMode(CENTER);
-  if(config.github_star_panel.show_panels){
-
-    stroke(config.github_star_panel.stroke_color);
-    strokeWeight(config.github_star_panel.stroke_size);
-    shadow(config.github_star_panel.shadow_blur,
-    config.github_star_panel.shadow_color,
-    config.github_star_panel.shadow_x_offset,
-    config.github_star_panel.shadow_y_offset,
-    show_shadow);
-
-    fill(config.github_star_panel.panels_color);
-
-    rect(1370+5*cos(ang),130+5*sin(ang+65),200,40,40,0,40,0)
-    image(github_logo,1280+5*cos(ang),115+5*sin(ang+65),30,30);
-    fill(config.github_star_panel.text_color);
-    noStroke();
-    textSize(20);
-    text("Star",1320+5*cos(ang),137+5*sin(ang+65))
-    image(star_logo,1390+5*cos(ang),117+5*sin(ang+65),25,25);
-    text(repo_stars,1420+5*cos(ang),137+5*sin(ang+65))
-
-  }
-  pop();
-
   ang += config.panel_animation_speed;
 
+  model_8_buttons();
   if (active === 4) {
-    if(model4deactivted){
-      clear.rect.x = 90;
-      clear.rect.y = 390;
+    clear.rect.x = 90;
+    clear.rect.y = 390;
 
-      info.rect.x = 90;
-      info.rect.y = 455;
+    info.rect.x = 90;
+    info.rect.y = 455;
 
-      modelSelect.rect.x = 90;
-      modelSelect.rect.y = 500;
-      positionUI();
+    modelSelect.rect.x = 90;
+    modelSelect.rect.y = 500;
+    positionUI();
+  }else if (active === 7) {
+    info.rect.x = 1100;
+    info.rect.y = 210+450;
+
+    modelSelect.rect.x = 1100;
+    modelSelect.rect.y = 260+450;
+
+    if(!(mods[active].active_conv)){
+      clear.rect.x = 1100;
+      clear.rect.y = 140+450;
+
+      clear.rect.h = 60;
+      clear.rect.w = 300;
+    }else{
+      clear.rect.x = 730;
+      clear.rect.y = 830;
+
+      clear.rect.h = 40;
+      clear.rect.w = 150;
     }
-    mods[active].draw(show_shadow, show_lines,show_labels);
-    model4deactivted = false;
-    model4activted = true;
-  } else {
-    if(model4activted){
-      clear.rect.x = 115;
-      clear.rect.y = 580;
 
-      info.rect.x = 115;
-      info.rect.y = 650;
+    positionUI();
+  }else {
+    clear.rect.x = 115;
+    clear.rect.y = 580;
 
-      modelSelect.rect.x = 115;
-      modelSelect.rect.y = 700;
-      positionUI();
-    }
+    info.rect.x = 115;
+    info.rect.y = 650;
 
-    mods[active].draw(show_shadow, show_lines, show_labels);
-    // board1.draw();
-    model4deactivted = true;
-    model4activted = false;
+    modelSelect.rect.x = 115;
+    modelSelect.rect.y = 700;
+    positionUI();
   }
+  mods[active].draw(show_shadow, show_lines, show_labels);
 
   // Information Window
   push();
@@ -369,13 +372,46 @@ function draw() {
     
   }
   pop();
+  
+  push();
+  rectMode(CENTER);
+  if(config.github_star_panel.show_panels){
+
+    stroke(config.github_star_panel.stroke_color);
+    strokeWeight(config.github_star_panel.stroke_size);
+    shadow(config.github_star_panel.shadow_blur,
+    config.github_star_panel.shadow_color,
+    config.github_star_panel.shadow_x_offset,
+    config.github_star_panel.shadow_y_offset,
+    show_shadow);
+
+    fill(config.github_star_panel.panels_color);
+
+    rect(1370+5*cos(ang),130+700+5*sin(ang+65),200,40,40,0,40,0)
+    image(github_logo,1280+5*cos(ang),115+700+5*sin(ang+65),30,30);
+    fill(config.github_star_panel.text_color);
+    noStroke();
+    textSize(20);
+    text("Star",1320+5*cos(ang),137+700+5*sin(ang+65))
+    image(star_logo,1390+5*cos(ang),117+700+5*sin(ang+65),25,25);
+    text(repo_stars,1420+5*cos(ang),137+700+5*sin(ang+65))
+
+  }
+  pop();
 }
 
 
 
 // ---------- shared pointer logic (design coordinates) ----------
 function activeBoards() {
-  return active === 4 ? [mods[active].board_1, mods[active].board_2] : [mods[active].board];
+  if(active === 4){
+    return [mods[active].board_1, mods[active].board_2];
+  }else if(active === 7){
+    return [mods[active].board_1,mods[active].board_2,mods[active].board_3];
+  }else {
+    return [mods[active].board];
+  }
+  // return active === 4 ? [mods[active].board_1, mods[active].board_2] : [mods[active].board];
 }
 
 function pointerDown(x, y) {
@@ -437,11 +473,20 @@ function touchEnded(event) {
 }
 
 function clearBoard() {
-    if(active != 4){
-      mods[active].board.clear();
-    }else if(active == 4){
+    if(active === 4){
       mods[active].board_1.clear();
       mods[active].board_2.clear();
+
+    }else if(active === 7){
+      if(mods[active].active_conv){
+        mods[active].boards[mods[active].current_active_conv].clear();
+      }else{
+        mods[active].board_1.clear();
+        mods[active].board_2.clear();
+        mods[active].board_3.clear();
+      }
+    }else{
+      mods[active].board.clear();
     }
 }
 
@@ -470,6 +515,8 @@ function showInfoWindo() {
   }
 
 }
+
+
 
 function changeBackground(){
   bg_img_index = (bg_img_index + 1) % bg_img.length;
@@ -529,10 +576,6 @@ function keyPressed() {
   if (k === "n") showLabels();
   if (k === "f") changeBackground();
   if (k === "i") showInfoWindo();
-  if ("1234567".includes(k) && k !== "") {
-    active = int(k) - 1;
-    modelSelect.el.selected(String(active));
-  }
 }
 
 function detectDevice() {

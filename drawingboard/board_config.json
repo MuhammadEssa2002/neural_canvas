@@ -22,5 +22,28 @@
 			"brush":20,
 			"radius":20
 		}
+	},
+	"triple_board":{
+		"board_1":{
+			"x":100,
+			"y":100,
+			"size":280,
+			"brush":30,
+			"radius":20
+		},
+		"board_2":{
+			"x":145,
+			"y":385,
+			"size":180,
+			"brush":30,
+			"radius":40
+		},
+		"board_3":{
+			"x":100,
+			"y":570,
+			"size":280,
+			"brush":30,
+			"radius":20
+		}
 	}
 }

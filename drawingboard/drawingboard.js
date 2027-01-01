@@ -253,7 +253,7 @@ class MatrixBoard {
     // Appearance
     this.backgroundColor = o.backgroundColor ?? "#000000";
     this.drawColor = o.drawColor ?? "#ffffff";
-    this.gridLineColor = o.gridLineColor === undefined ? "rgba(255, 255, 255, 0.08)" : o.gridLineColor;
+    this.gridLineColor = o.gridLineColor === undefined ? "rgba(255, 255, 255, 255)" : o.gridLineColor;
     this.label = o.label ?? "";
     this.enabled = o.enabled ?? true;
 

@@ -17,6 +17,20 @@ function weights_connections(pos_array_1,pos_array_2,weights_array,active_color,
 	pop();
 }
 
+function relu_connections(pos_array_1,pos_array_2,weights_array,active_color,inactive_color,stroke_size,min_weight_value,max_weight_value){
+	push();
+	for(let i=0;i<pos_array_2.length;i++){
+	    if(weights_array[i][0] === 0){
+	    	stroke(inactive_color);
+	    }else{
+	    	stroke(active_color)
+	    }
+	    strokeWeight(stroke_size);
+	    line(pos_array_1[i][0],pos_array_1[i][1],pos_array_2[i][0],pos_array_2[i][1]);
+	}
+	pop();
+}
+
 
 function neurons(pos_array,
 	neurons_array,
@@ -58,7 +72,7 @@ function neurons(pos_array,
 			textSize(text_size);
 			textAlign(CENTER, CENTER);
 			fill(color(text_color));
-			text(neurons_array[i][0].toFixed(3),pos_array[i][0],pos_array[i][1]);
+			text(neurons_array[i][0].toFixed(2),pos_array[i][0],pos_array[i][1]);
 			pop();
 		}
 	}

@@ -78,6 +78,17 @@
 			"parameters": "56,120",
 			"epochs":"30",
 			"classes": ["apple","eye","cell phone","hat","face","moon","sun","cup","ice cream","pencil","ear","book","lollipop","leaf","t-shirt","car","palm tree","tree","line","mountain"]
+		},
+		{
+			"model_id":7,
+			"name": "CNN Simple Calculator",
+			"type": "CNN",
+			"framework": "JAX (Python)",
+			"optimizer": "Mini-Batch Adam",
+			"loss_function": "Cross-Entropy",
+			"accuracy": 97,
+			"parameters": "56,120 + 56,120",
+			"epochs":"30 & 40"
 		}
 	]
 }

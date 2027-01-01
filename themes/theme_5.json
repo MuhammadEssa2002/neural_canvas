@@ -14,7 +14,7 @@
   "backdrop_panels": {
     "show_panels": true,
     "panels_color": "#D3E3E1E8",
-    "shadow_color": "#29464A20",
+    "shadow_color": "#000000",
     "shadow_blur": 14,
     "shadow_x_offset": 4,
     "shadow_y_offset": -4,
@@ -24,7 +24,7 @@
   "github_star_panel": {
     "show_panels": true,
     "panels_color": "#D3E3E1E8",
-    "shadow_color": "#29464A20",
+    "shadow_color": "#000000",
     "shadow_blur": 14,
     "shadow_x_offset": 4,
     "shadow_y_offset": -4,
